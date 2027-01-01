@@ -146,7 +146,7 @@ function renderProgress(){
   var html=weekHead()+'<div class="u-group u-pad">'+weekHtml()+'</div>';
   if(rec) html+='<div class="u-sec"><h2>Récord en Fibonacci</h2><span class="footnote">Nivel '+rec+'</span></div><div class="u-group u-pad"><div class="g-ladder">'+LEVELS.map(function(d,i){ return '<span class="'+(i<rec?'on':'')+'">'+d+'</span>'; }).join('')+'</div></div>';
   html+='<div class="u-sec"><h2>Sesiones</h2></div>';
-  if(!all.length) html+='<div class="u-group u-empty"><p>Aquí quedan tus sesiones. La primera dura lo que quieras.</p><button class="btn btn-primary" data-fib="1">Empezar Fibonacci · 65 s</button></div>';
+  if(!all.length) html+='<div class="u-group u-empty"><p>Aquí quedan tus sesiones. La primera dura lo que quieras.</p><button class="btn btn-primary" data-fib="1">Empezar Fibonacci · 65&nbsp;s</button></div>';
   else html+='<div class="u-group">'+all.slice(0,20).map(function(s){
     var d=new Date(s.fecha), when=d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
     var inner='<span class="u-grow"><b>'+esc(name(s.id))+'</b><small>'+esc(when)+(s.how?' · '+esc(s.how):'')+'</small></span><span class="u-side">'+esc(s.side)+'</span>'+CHEV;
