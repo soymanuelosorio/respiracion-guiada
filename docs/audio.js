@@ -382,6 +382,36 @@ function paintButtons(){
     b.el.setAttribute('aria-pressed',String(value));
     if(b.kind==='voice') b.el.hidden=!on;
   });
+  listeners.forEach(function(fn){ try{ fn(settings()); }catch(e){} });
+}
+
+/* ---------- ajustes, para controles dibujados fuera de este archivo ---------- */
+var listeners=[];
+function settings(){ return {sound:on,voice:voiceOn,guide:vol,music:music,musicVolume:mvol,ending:gentleOn(),endingAvailable:sleeping()}; }
+function onChange(fn){ if(typeof fn==='function') listeners.push(fn); }
+function setSound(value){
+  on=value; set('fib.tone',on?'1':'0'); paintButtons();
+  quiet(); /* al activarlo a mitad de sesión, la fase actual suena en el acto */
+  if(on){ session('playback'); audio(); bell(528); say('Sonido activado'); }
+  else session('auto');
+}
+function setVoice(value){
+  voiceOn=value; set('fib.voz',voiceOn?'1':'0'); paintButtons();
+  if(voiceOn) say('Voz activada'); else hush();
+}
+function setGuide(v){ vol=v>=.1&&v<=1?v:.7; set('fib.vol',String(vol)); if(master) master.gain.value=vol; }
+function setMusicVolume(v){ mvol=v>=.1&&v<=1?v:.25; set('fib.musica.vol',String(mvol)); if(bus) bus.gain.value=mvol; }
+function setEnding(value){ gentle=value?'1':'0'; set('fib.final',gentle); paintButtons(); }
+/* llamar dentro del toque: iPhone solo deja sonar así */
+function change(p){
+  if(!p) return;
+  if('sound' in p && !!p.sound!==on) setSound(!!p.sound);
+  if('voice' in p && !!p.voice!==voiceOn) setVoice(!!p.voice);
+  if('guide' in p) setGuide(parseFloat(p.guide));
+  if('musicVolume' in p) setMusicVolume(parseFloat(p.musicVolume));
+  if('music' in p){ var kind=/^(cuencos|handpan|lluvia)$/.test(p.music)?p.music:''; if(kind!==music) chooseMusic(kind); }
+  if('ending' in p) setEnding(!!p.ending);
+  paintButtons();
 }
 function button(container,kind,onClick){
   var el=document.createElement('button');
@@ -416,22 +446,12 @@ function controls(container,compact){
     box.className='audio-panel'; title.textContent='Sonido y música'; body.className='audio-panel-body';
     box.appendChild(title); box.appendChild(body); container.appendChild(box); container=body;
   }
-  button(container,'sound',function(){
-    on=!on; set('fib.tone',on?'1':'0'); paintButtons();
-    quiet(); /* al activarlo a mitad de sesión, la fase actual suena en el acto */
-    if(on){ session('playback'); audio(); bell(528); say('Sonido activado'); }
-    else session('auto');
-  });
-  button(container,'voice',function(){
-    voiceOn=!voiceOn; set('fib.voz',voiceOn?'1':'0'); paintButtons();
-    if(voiceOn) say('Voz activada'); else hush();
-  });
-  slider(container,'volume','Volumen guía',vol,function(v){ vol=v||.7; set('fib.vol',String(vol)); if(master) master.gain.value=vol; });
+  button(container,'sound',function(){ setSound(!on); });
+  button(container,'voice',function(){ setVoice(!voiceOn); });
+  slider(container,'volume','Volumen guía',vol,setGuide);
   picker(container);
-  slider(container,'mvolume','Volumen música',mvol,function(v){ mvol=v||.25; set('fib.musica.vol',String(mvol)); if(bus) bus.gain.value=mvol; });
-  button(container,'gentle',function(){
-    gentle=gentleOn()?'0':'1'; set('fib.final',gentle); paintButtons();
-  });
+  slider(container,'mvolume','Volumen música',mvol,setMusicVolume);
+  button(container,'gentle',function(){ setEnding(!gentleOn()); });
   paintButtons();
   setTimeout(paintButtons,0); /* al abrir por enlace directo, la técnica actual aún no está lista */
 }
@@ -468,5 +488,5 @@ function meter(){
 }
 if(/[?&]medir/.test(location.search)) probe=meter();
 
-window.FibAudio={phase:phase,cue:cue,arm:arm,stop:stop,end:end,demo:demo,controls:controls,isOn:function(){ return on; }};
+window.FibAudio={phase:phase,cue:cue,arm:arm,stop:stop,end:end,demo:demo,controls:controls,settings:settings,change:change,onChange:onChange,isOn:function(){ return on; }};
 })();
