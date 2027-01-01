@@ -201,6 +201,8 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
   opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s;padding:var(--s5);
 }
 .pause.show{opacity:1;visibility:visible}
+/* una pantalla cerrada no puede dejar su capa encima, invisible, tapando los toques */
+.screen:not(.is-active) .pause{visibility:hidden;pointer-events:none;transition:none}
 .pause p{margin:0;font-size:15px;line-height:20px;color:var(--label-2);text-align:center;max-width:28ch}
 .pause .btn{max-width:280px}
 #confirm{position:fixed;justify-content:flex-end;gap:var(--s2);padding:var(--s4) var(--s4) calc(var(--s4) + var(--safe-b))}
