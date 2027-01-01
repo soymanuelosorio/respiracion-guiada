@@ -1,21 +1,33 @@
 /* Guarda la app en el teléfono para que abra sin conexión.
    Pide primero la versión publicada y usa la copia guardada si no hay red. Sube VERSION cada vez que publiques un cambio de la app. */
-var VERSION = 'fib-v6';
+var VERSION = 'fib-v7';
 var SHELL = ['./', 'config.js', 'tecnicas.js', 'biblioteca.js', 'biblioteca.css', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
+/* Las páginas publicadas hasta fib-v6 no saben recargarse solas: si venimos de una de esas copias,
+   este service worker recarga las pantallas abiertas para que nadie se quede viendo la versión vieja. */
+var LEGACY = /^fib-v[1-6]$/;
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k.indexOf('fib-') === 0 && k !== VERSION; })
-      .map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+    var old = keys.filter(function (k) { return k.indexOf('fib-') === 0 && k !== VERSION; });
+    var legacy = old.some(function (k) { return LEGACY.test(k); });
+    return Promise.all(old.map(function (k) { return caches.delete(k); }))
+      .then(function () { return self.clients.claim(); })
+      .then(function () {
+        if (!legacy) return;
+        /* Sin devolver la promesa: navegar espera a que termine la activación. */
+        self.clients.matchAll({ type: 'window' }).then(function (list) {
+          list.forEach(function (c) { if (c.navigate) c.navigate(c.url).catch(function () {}); });
+        });
+      });
+  }));
 });
 
 /* Con conexión manda la versión publicada; la copia guardada entra si la red falla o tarda. */
-var WAIT_MS = 2000;
+var WAIT_MS = 5000;
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;

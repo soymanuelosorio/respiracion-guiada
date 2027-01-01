@@ -563,7 +563,7 @@ var FONT='system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
 
 function show(name){
   Array.prototype.forEach.call(document.querySelectorAll('#app>.screen'),function(s){ s.classList.toggle('is-active', s.id==='screen-'+name); });
-  if(name==='intro') startHero(); else stopHero();
+  if(name==='intro'){ startHero(); if(typeof reloadIfNew==='function') reloadIfNew(); } else stopHero();
 }
 
 /* ---------- escalera del inicio ---------- */
@@ -993,8 +993,20 @@ if(TOKEN){
   $('privacy-line').textContent='Sin cuenta · Sin anuncios · Tu historial no sale de tu teléfono. Contamos las sesiones de forma anónima, sin cookies.';
 }
 trackVisit();
+/* cuando se publica una versión nueva, la app se recarga sola al estar en el inicio (nunca en medio de una sesión) */
+var newVersion=false;
+function reloadIfNew(){
+  if(newVersion && el.intro.classList.contains('is-active')){ newVersion=false; location.reload(); }
+}
 if('serviceWorker' in navigator && location.protocol==='https:'){
-  navigator.serviceWorker.register('sw.js').catch(function(){});
+  var hadWorker=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) reg.update().catch(function(){}); });
+  }).catch(function(){});
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadWorker){ hadWorker=true; return; }
+    newVersion=true; reloadIfNew();
+  });
 }
 
 /* lo que usa la biblioteca (biblioteca.js) */
