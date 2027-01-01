@@ -368,7 +368,7 @@ function startPlay(){
 function stopPlay(){ P.on=false; cancelAnimationFrame(P.raf); wakeOff(); }
 function finish(){
   stopPlay();
-  if(X) X.done();
+  if(X){ X.done(); X.end(); }
   $('play-done-text').textContent=T[current].n+' · '+mmss(P.elapsed)+' min. Respira normal un momento antes de levantarte.';
   $('play-done').classList.add('show');
   app.track('lib_termino',{tecnica:current});
@@ -445,7 +445,7 @@ function paint(){
   drawArt($('play-art'),t.arte,st);
 }
 function pausePlay(){ if(P.on&&!P.paused){ P.paused=true; $('play-pause').classList.add('show'); } }
-function resumePlay(){ if(P.on&&P.paused){ P.paused=false; P.last=performance.now(); $('play-pause').classList.remove('show'); wakeOn(); } }
+function resumePlay(){ if(P.on&&P.paused){ P.paused=false; P.last=performance.now(); $('play-pause').classList.remove('show'); wakeOn(); if(X) X.arm(); } }
 function leavePlay(){ stopPlay(); openTech(current); }
 
 /* ---------- animación de lista y ficha ---------- */

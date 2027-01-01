@@ -1,6 +1,6 @@
 /* Guarda la app en el teléfono para que abra sin conexión.
    Pide primero la versión publicada y usa la copia guardada si no hay red. Sube VERSION cada vez que publiques un cambio de la app. */
-var VERSION = 'fib-v13';
+var VERSION = 'fib-v14';
 var SHELL = ['./', 'config.js', 'extras.js', 'tecnicas.js', 'biblioteca.js', 'biblioteca.css', 'home.css', 'home.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', function (e) {

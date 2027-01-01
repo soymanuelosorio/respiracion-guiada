@@ -4,19 +4,28 @@
 function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
-/* ---------- tono suave por fase (apagado hasta que la persona lo encienda) ---------- */
+/* ---------- sonido opcional por fase (apagado hasta que la persona lo active) ---------- */
 var on=get('fib.tone')==='1', ctx=null, last='', buttons=[];
+function nothing(){}
+/* En iPhone, «playback» hace que suene aunque el teléfono esté en silencio. Otros navegadores lo ignoran. */
+function session(kind){ try{ if(navigator.audioSession) navigator.audioSession.type=kind; }catch(e){} }
 function audio(){
-  if(!ctx){ var A=window.AudioContext||window.webkitAudioContext; if(!A) return null; ctx=new A(); }
-  if(ctx.state==='suspended') ctx.resume().catch(function(){});
+  if(!ctx){
+    var A=window.AudioContext||window.webkitAudioContext; if(!A) return null;
+    session('playback'); ctx=new A();
+  }
+  /* «suspended» o «interrupted» (iPhone tras bloquear la pantalla o una llamada) */
+  if(ctx.state!=='running') ctx.resume().catch(nothing);
   return ctx;
 }
-function beep(kind,length){
+/* tonos por encima de 390 Hz: los parlantes de un teléfono casi no dan los graves */
+var PITCH={'in':587,'out':392,'hold':494};
+function beep(kind,length,delay){
   var a=audio(); if(!a) return;
-  var o=a.createOscillator(), g=a.createGain(), t=a.currentTime, d=length||.9;
-  o.type='sine'; o.frequency.value=kind==='in'?392:(kind==='out'?262:330);
+  var o=a.createOscillator(), g=a.createGain(), t=a.currentTime+(delay||0), d=length||.9;
+  o.type='triangle'; o.frequency.value=PITCH[kind]||PITCH.hold;
   g.gain.setValueAtTime(.0001,t);
-  g.gain.linearRampToValueAtTime(.14,t+Math.min(.08,d/4));
+  g.gain.linearRampToValueAtTime(.6,t+Math.min(.05,d/4));
   g.gain.exponentialRampToValueAtTime(.001,t+d);
   o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+.05);
 }
@@ -27,10 +36,13 @@ function phase(kind,length){
   beep(kind,length);
   if(navigator.vibrate) navigator.vibrate(kind==='in'?40:[20,60,20]);
 }
-/* llamar dentro del toque en «Empezar»: iPhone solo deja sonar así */
-function arm(){ last=''; if(on) audio(); }
+/* se llama dentro del toque en «Empezar» (iPhone solo deja sonar así) y da un primer aviso audible */
+function arm(){ last=''; if(on){ session('playback'); beep('hold',.5); } }
+function end(){ if(on){ beep('hold',.7); beep('in',1.4,.35); } }
+/* si el teléfono suspendió el sonido, cualquier toque lo despierta */
+document.addEventListener('click',function(){ if(on && ctx && ctx.state!=='running') ctx.resume().catch(nothing); },true);
 function paintTone(){
-  buttons.forEach(function(b){ b.textContent=on?'Tono: encendido':'Tono: apagado'; b.setAttribute('aria-pressed',String(on)); });
+  buttons.forEach(function(b){ b.textContent=on?'Sonido: activado':'Sonido: desactivado'; b.setAttribute('aria-pressed',String(on)); });
 }
 function toneButton(container){
   if(!container) return;
@@ -38,7 +50,7 @@ function toneButton(container){
   b.type='button'; b.className='plain tone';
   b.addEventListener('click',function(){
     on=!on; set('fib.tone',on?'1':'0'); paintTone();
-    if(on) beep('in',.5);
+    if(on){ session('playback'); beep('in',.6); } else session('auto');
   });
   container.appendChild(b); buttons.push(b); paintTone();
 }
@@ -104,7 +116,7 @@ function block(container,before){
 function refresh(){ blocks.forEach(function(p){ p.textContent=streakText(); }); }
 
 window.FibExtras={
-  phase:phase,arm:arm,toneButton:toneButton,
+  phase:phase,arm:arm,end:end,toneButton:toneButton,
   done:function(){ mark(); refresh(); },
   block:block,refresh:refresh,streak:streak,forget:function(){ forget(); refresh(); },
   reminder:reminder

@@ -699,7 +699,7 @@ function endSession(){
   var rec=loadRecord(), prev=rec;
   if(top>rec){ saveRecord(top); rec=top; }
   var fecha=addSession(level,full);
-  if(X) X.done();
+  if(X){ X.done(); if(full) X.end(); }
 
   R={level:level,t:full?TOTAL:t,shared:false,reached:level,prev:prev,fecha:fecha};
   paintComfy();
