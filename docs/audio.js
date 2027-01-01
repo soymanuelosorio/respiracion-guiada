@@ -13,9 +13,10 @@ var ctx=null, master=null, air=null, live=[], lastKey=null, buttons=[], timers=[
 function active(){ return on||forced; }
 /* música de fondo: opcional, con su propio volumen, independiente de la guía */
 var music=get('fib.musica')||'', mvol=parseFloat(get('fib.musica.vol'));
-if(music!=='cuencos'&&music!=='handpan') music='';
+if(music!=='cuencos'&&music!=='handpan'&&music!=='lluvia') music='';
 if(!(mvol>=.1&&mvol<=1)) mvol=.25;
 var direct=0, last='', turn=0;
+var pending=null, fading=null;
 var bus=null, notes=[], next=null, preview=null, running=false, step=0;
 
 /* En iPhone, «playback» hace que suene aunque el teléfono esté en silencio. Otros navegadores lo ignoran. */
@@ -181,9 +182,26 @@ var BOWLS=[220,293.7,261.6,329.6,196,246.9];
 var PAN=[[1,1,1],[2,.5,.6],[3,.22,.4]];
 var SCALE=[146.8,220,233.1,261.6,293.7,329.6,349.2,392,440];
 var WALK=[0,4,1,5,3,7,2,6,4,8,5,3,1,4,6,2];
+/* lluvia: dos soplos de ruido que se repiten a distinto ritmo, y gotas sueltas muy bajas */
+function rain(){
+  var t=ctx.currentTime;
+  [1,.83].forEach(function(rate,i){
+    var src=ctx.createBufferSource(), high=ctx.createBiquadFilter(), low=ctx.createBiquadFilter(), g=ctx.createGain();
+    src.buffer=noise(); src.loop=true; if(src.playbackRate) src.playbackRate.value=rate;
+    high.type='highpass'; high.frequency.value=i?900:350;
+    low.type='lowpass'; low.frequency.value=i?6500:2800;
+    g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(i?.35:.55,t+2.5);
+    src.connect(high); high.connect(low); low.connect(g); g.connect(bus);
+    src.start(t,i*1.7); notes.push({s:src,g:g});
+  });
+}
 function playMusic(){
   var wait;
-  if(music==='cuencos'){
+  if(music==='lluvia'){
+    if(!step) rain();
+    note(1500+Math.random()*2200,[[1,1,1]],.07,.04+Math.random()*.05);
+    wait=.12+Math.random()*.4;
+  }else if(music==='cuencos'){
     note(BOWLS[step%BOWLS.length],BOWL,11,.2);
     wait=7+(step%3)*1.2;
   }else{
@@ -196,6 +214,7 @@ function playMusic(){
 }
 function stopMusic(){
   clearTimeout(next); next=null; clearTimeout(preview); preview=null;
+  clearTimeout(pending); pending=null; clearTimeout(fading); fading=null;
   if(!ctx) return;
   var t=ctx.currentTime;
   notes.splice(0).forEach(function(n){ try{ n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0,t,.15); n.s.stop(t+.8); }catch(e){} });
@@ -204,8 +223,30 @@ function startMusic(){
   stopMusic();
   if(!music) return;
   session('playback'); if(!audio()) return;
-  if(!bus){ bus=ctx.createGain(); bus.gain.value=mvol; bus.connect(ctx.destination); }
-  playMusic();
+  if(!bus){ bus=ctx.createGain(); bus.connect(ctx.destination); }
+  if(bus.gain.cancelScheduledValues) bus.gain.cancelScheduledValues(ctx.currentTime);
+  bus.gain.value=mvol;
+  step=0; playMusic();
+}
+/* la música baja durante medio minuto en vez de cortarse */
+function fadeMusic(){
+  if(!music) return;
+  if(!next) startMusic();
+  if(!ctx||!bus) return;
+  var t=ctx.currentTime;
+  bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(mvol,t); bus.gain.linearRampToValueAtTime(.0001,t+30);
+  fading=setTimeout(stopMusic,30500);
+}
+
+/* ---------- final suave para las respiraciones de dormir ---------- */
+var gentle=get('fib.final'); /* sin elegir: suave de noche (7 p. m. a 5 a. m.) */
+function gentleOn(){ if(gentle==='1') return true; if(gentle==='0') return false; var h=new Date().getHours(); return h>=19||h<5; }
+function sleeping(){
+  var run=document.getElementById&&document.getElementById('screen-run');
+  if(run && run.classList.contains('is-active')) return false;
+  var id=window.__bib&&window.__bib.state().current, B=window.BIB;
+  if(!id||!B) return false;
+  return B.MOMENTOS.some(function(m){ return m.n==='Me voy a dormir' && m.t.some(function(x){ return x[0]===id; }); });
 }
 function chooseMusic(kind){
   music=kind; set('fib.musica',kind); paintButtons();
@@ -239,6 +280,8 @@ function hush(){ try{ if(window.speechSynthesis) window.speechSynthesis.cancel()
 /* suena solo cuando cambia la clave; dur = segundos que le quedan a la fase */
 function cue(key,spec,bridged){
   if(!bridged) direct=Date.now();
+  /* tras una pausa, el primer aviso de fase trae de vuelta la música */
+  if(!running){ running=true; startMusic(); }
   if(key===lastKey) return; lastKey=key;
   if(!active()) return;
   silence(); play(spec); say(spec.say);
@@ -247,6 +290,7 @@ function cue(key,spec,bridged){
 /* dentro del toque en «Empezar»: iPhone solo deja sonar así */
 function arm(){
   clearDemo(); lastKey=null; running=true;
+  paintButtons();
   startMusic();
   if(!on) return;
   session('playback'); audio();
@@ -256,15 +300,23 @@ function arm(){
   }
 }
 function quiet(){ clearDemo(); lastKey=null; silence(); hush(); }
-function stop(){ running=false; quiet(); stopMusic(); }
+function stop(){
+  running=false; quiet();
+  clearTimeout(pending); pending=setTimeout(stopMusic,0); /* si enseguida llega end() suave, la música no se corta */
+}
 function end(){
   lastKey=null;
+  if(sleeping()&&gentleOn()){
+    clearTimeout(pending); pending=null; hush(); fadeMusic();
+    if(active()){ silence(); bell(396,.4,.07); }
+    return;
+  }
   if(!active()) return;
   silence(); bell(528); bell(660,.7);
   say('Terminamos. Respira normal antes de levantarte.');
 }
 /* si el teléfono suspendió el sonido, cualquier toque lo despierta */
-document.addEventListener('click',function(){ if(active() && ctx && ctx.state!=='running') ctx.resume().catch(nothing); },true);
+document.addEventListener('click',function(){ if((active()||music) && ctx && ctx.state!=='running') ctx.resume().catch(nothing); },true);
 
 /* ---------- «Escuchar las señales» ---------- */
 function clearDemo(){ demos.splice(0).forEach(clearTimeout); forced=false; }
@@ -285,6 +337,11 @@ function paintButtons(){
   buttons.forEach(function(b){
     if(b.kind==='volume'){ b.input.value=String(vol); b.el.hidden=!on; return; }
     if(b.kind==='music'){ b.input.value=music; return; }
+    if(b.kind==='gentle'){
+      var soft=gentleOn(); b.el.hidden=!sleeping();
+      b.el.textContent=soft?'Final para dormir: activado':'Final para dormir: desactivado';
+      b.el.setAttribute('aria-pressed',String(soft)); return;
+    }
     if(b.kind==='mvolume'){ b.input.value=String(mvol); b.el.hidden=!music; return; }
     var value=b.kind==='sound'?on:voiceOn;
     b.el.textContent=b.kind==='sound'?(value?'Sonido: activado':'Sonido: desactivado'):(value?'Voz: activada':'Voz: desactivada');
@@ -309,7 +366,7 @@ function slider(container,kind,label,value,onInput){
 function picker(container){
   var el=document.createElement('label'), text=document.createElement('span'), input=document.createElement('select');
   el.className='volume music'; text.textContent='Música';
-  [['','Sin música'],['cuencos','Cuencos tibetanos'],['handpan','Handpan']].forEach(function(o){
+  [['','Sin música'],['cuencos','Cuencos tibetanos'],['handpan','Handpan'],['lluvia','Lluvia suave']].forEach(function(o){
     var opt=document.createElement('option'); opt.value=o[0]; opt.textContent=o[1]; input.appendChild(opt);
   });
   input.value=music;
@@ -338,6 +395,9 @@ function controls(container,compact){
   slider(container,'volume','Volumen guía',vol,function(v){ vol=v||.7; set('fib.vol',String(vol)); if(master) master.gain.value=vol; });
   picker(container);
   slider(container,'mvolume','Volumen música',mvol,function(v){ mvol=v||.25; set('fib.musica.vol',String(mvol)); if(bus) bus.gain.value=mvol; });
+  button(container,'gentle',function(){
+    gentle=gentleOn()?'0':'1'; set('fib.final',gentle); paintButtons();
+  });
   paintButtons();
 }
 
