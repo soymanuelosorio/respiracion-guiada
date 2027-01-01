@@ -25,7 +25,9 @@ function session(kind){ try{ if(navigator.audioSession) navigator.audioSession.t
 function audio(){
   if(!ctx){
     var A=window.AudioContext||window.webkitAudioContext; if(!A) return null;
-    session('playback'); ctx=new A();
+    /* «playback» pide un colchón de audio más grande: menos cortes en teléfonos ocupados */
+    session('playback'); try{ ctx=new A({latencyHint:'playback'}); }catch(e){ ctx=new A(); }
+    born=Date.now();
     master=ctx.createGain(); master.gain.value=vol; master.connect(ctx.destination);
     if(probe) probe('guia',master);
   }
@@ -35,15 +37,20 @@ function audio(){
 }
 
 /* ruido «rosa» (suave, como aire): 4 segundos que se repiten */
+var samples=null; /* el cálculo se hace una vez; cada sesión solo lo copia */
 function noise(){
   if(air) return air;
   var n=Math.floor(ctx.sampleRate*4), buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0);
-  var b0=0,b1=0,b2=0, seed=7;
-  for(var i=0;i<n;i++){
-    seed=(seed*16807)%2147483647; var w=seed/1073741823.5-1;
-    b0=.99765*b0+w*.0990460; b1=.96300*b1+w*.2965164; b2=.57000*b2+w*1.0526913;
-    d[i]=(b0+b1+b2+w*.1848)*.18;
+  if(!samples || samples.length!==n){
+    samples=new Float32Array(n);
+    var b0=0,b1=0,b2=0, seed=7;
+    for(var i=0;i<n;i++){
+      seed=(seed*16807)%2147483647; var w=seed/1073741823.5-1;
+      b0=.99765*b0+w*.0990460; b1=.96300*b1+w*.2965164; b2=.57000*b2+w*1.0526913;
+      samples[i]=(b0+b1+b2+w*.1848)*.18;
+    }
   }
+  d.set(samples);
   air=buf; return air;
 }
 
@@ -264,15 +271,23 @@ function chooseMusic(kind){
 function canSpeak(){ return active() && voiceOn && window.speechSynthesis && window.SpeechSynthesisUtterance; }
 /* la cuenta no interrumpe una frase: si todavía está hablando, ese segundo lo marca solo el tic */
 function sayIfFree(text){ if(canSpeak() && !window.speechSynthesis.speaking) say(text,true); }
+/* pedir la lista de voces cuesta en el teléfono: se elige una vez y se recuerda */
+var chosen=null, watching=false;
+function spanish(synth){
+  if(chosen) return chosen;
+  if(!watching && synth.addEventListener){ watching=true; synth.addEventListener('voiceschanged',function(){ chosen=null; }); }
+  var voices=synth.getVoices?synth.getVoices():[];
+  ['es-CO','es-US','es-MX','es-ES','es'].some(function(code){
+    chosen=voices.filter(function(v){ return String(v.lang).replace('_','-').indexOf(code)===0; })[0]||null;
+    return !!chosen;
+  });
+  return chosen;
+}
 function say(text,keep){
   if(!text || !canSpeak()) return;
   try{
     var synth=window.speechSynthesis, u=new window.SpeechSynthesisUtterance(text);
-    var voices=synth.getVoices?synth.getVoices():[], pick=null;
-    ['es-CO','es-US','es-MX','es-ES','es'].some(function(code){
-      pick=voices.filter(function(v){ return String(v.lang).replace('_','-').indexOf(code)===0; })[0];
-      return !!pick;
-    });
+    var pick=spanish(synth);
     if(pick){ u.voice=pick; u.lang=pick.lang; } else u.lang='es-ES';
     u.rate=1.05; u.volume=vol;
     if(!keep) synth.cancel();
@@ -300,7 +315,7 @@ function fresh(){
   var old=ctx; ctx=null; master=null; air=null; bus=null;
   try{ if(old.close) old.close().catch(nothing); }catch(e){}
 }
-var seen=0, stuck=0, rescue=null;
+var seen=0, stuck=0, rescue=null, born=0;
 function showRescue(show){
   if(!show){ if(rescue&&rescue.isConnected) rescue.remove(); return; }
   if(!rescue){
@@ -313,11 +328,12 @@ function showRescue(show){
 }
 /* cada segundo: si el reloj del sonido no avanza durante una sesión, se intenta revivir */
 setInterval(function(){
-  if(!running||!ctx||!(on||music)){ stuck=0; showRescue(false); return; }
+  if(!running||!ctx||!(on||music)||document.hidden){ stuck=0; showRescue(false); return; }
   var c=ctx, t=c.currentTime, fine=c.state==='running'&&t>seen; seen=t;
   if(fine){ stuck=0; showRescue(false); return; }
+  if(Date.now()-born<3000) return; /* recién creado: todavía puede estar arrancando */
   stuck++;
-  if(c.suspend) c.suspend().then(function(){ return c.resume(); }).catch(nothing);
+  if(stuck>=2 && c.suspend) c.suspend().then(function(){ return c.resume(); }).catch(nothing);
   if(stuck>=3) showRescue(true);
 },1000);
 
