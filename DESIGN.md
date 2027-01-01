@@ -154,3 +154,11 @@ Pedido de Manu: que su estado se vea, se alcancen con el pulgar y sirvan con los
 | Movimiento | Las hojas entran en 0,32 s; con «reducir movimiento», sin transición. |
 | Anchos 320, 390 y 1440 | Sesiones sin desplazamiento vertical con la barra nueva. |
 | Sin revisar | Celular real, lector de pantalla y texto al 200 %. |
+
+## Nada se monta (1 de enero de 2027)
+
+- En la sesión el alto se reparte: textos y botones tienen tamaño fijo; la curva y el dibujo se encogen. Si ni así cabe, la pantalla se desplaza. Nunca alturas en `vh` que sumen más que la ventana.
+- Ventanas bajas (menos de 560 px de alto): sin dibujo de cara o cuerpo, sin barra de sonido en el pie de la ficha, y el aviso de 13 s toma el sitio de la barra.
+- Avisos que aparecen durante la sesión ocupan su propio espacio; no flotan sobre la curva ni los botones.
+- El pie fijo de la ficha y del resultado es sólido, con una línea arriba: el texto pasa por debajo, no se mezcla.
+- Revisar cada cambio de pantalla en 320×568, 390×664, 390×844, 844×390, 910×433 y 1366×650.

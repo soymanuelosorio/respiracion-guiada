@@ -46,8 +46,14 @@
 #tech-sound #tech-demo{width:100%;min-height:var(--hit)}
 .t-dock .snd{margin-bottom:var(--s3)}
 .t-dock .snd button{min-height:3rem}
+@media (max-height:760px){ .t-dock .snd button{min-height:2.75rem} .t-dock{padding-top:var(--s2)} .t-dock .snd{margin-bottom:var(--s2)} }
 @media (max-height:620px){ .run-foot .snd button{min-height:3rem} .t-dock .seg{margin-bottom:0} }
-#screen-run .safety{bottom:calc(150px + var(--safe-b))}
+@media (max-height:560px){ .t-dock .snd{display:none} }
+/* Aviso del nivel de 13 s: ocupa su propio espacio en vez de tapar la curva */
+#screen-run .safety{position:static;display:none;flex:0 0 auto;transform:none;margin-top:var(--s2)}
+#screen-run .safety.show{display:flex;animation:snd-in .4s var(--ease)}
+#screen-run:has(.safety.show) .levels{display:none}
+@keyframes snd-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){ .snd-row i,.snd-row i::after{transition:none} }
-/* aviso de audio.js cuando el teléfono corta el sonido: por encima de la barra */
-#sound-rescue{bottom:calc(9rem + var(--safe-b))!important;max-width:528px;margin:0 auto}
+/* aviso de audio.js cuando el teléfono corta el sonido: ocupa el sitio exacto de la barra, sin tapar nada más */
+#sound-rescue{box-shadow:0 0 0 .75rem #000;left:var(--margin)!important;right:var(--margin)!important;bottom:calc(var(--s4) + var(--safe-b))!important;min-height:3.5rem!important;max-width:calc(560px - 2*var(--margin));margin:0 auto}

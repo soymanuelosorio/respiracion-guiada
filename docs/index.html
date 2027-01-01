@@ -537,9 +537,11 @@ function drawCounts(ctx,w,baseY,X,Y,tNow){
   /* números 1..n: a la izquierda al inhalar, a la derecha al exhalar */
   sg=segs[cur];
   var left=sg.phase==='inhale', list=[];
-  var GAP=Math.max(11,Math.min(16,Math.floor((baseY-14)/sg.dur)));
-  var size=Math.min(15,GAP);
-  for(k=1;k<=sg.dur;k++){ t=sg.start+k; list.push({k:k,x:X(t),y:Y(t),on:t<=tNow+1e-6}); }
+  var libre=(baseY-14)/sg.dur;
+  var salto=Math.max(1,Math.ceil(14/libre));  /* curva baja: menos números, para que se lean */
+  var GAP=Math.max(14,Math.min(17,Math.floor(libre*salto)));
+  var size=Math.min(14,GAP-1);
+  for(k=1;k<=sg.dur;k++){ if((sg.dur-k)%salto) continue; t=sg.start+k; list.push({k:k,x:X(t),y:Y(t),on:t<=tNow+1e-6}); }
   list.sort(function(a,b){ return a.y-b.y; });
   /* donde la curva es plana los números se montarían: se separan en vertical */
   for(i=0;i<list.length;i++) list[i].y=Math.max(list[i].y,i?list[i-1].y+GAP:9);

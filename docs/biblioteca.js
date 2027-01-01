@@ -118,7 +118,7 @@ function drawFace(c,kind,st){
     var side=st.side==='der'?7:-7, dir=side>0?1:-1, out=[dir*105,nose+46];
     dot(x,-side,nose+3,8,'#ffb4a2');
     if(moving) stream(x,isIn?out:[side,nose+4],isIn?[side,nose+4]:out,t,isIn?IN:EX,7);
-    text(x,'Tu izquierda',-w/2+14,86,12,FAINT,'left'); text(x,'Tu derecha',w/2-14,86,12,FAINT,'right');
+    text(x,'Tu izquierda',-w/2+14,86,11/s,MUTED,'left'); text(x,'Tu derecha',w/2-14,86,11/s,MUTED,'right');
   }else if(moving){
     if(byMouth){
       if(isIn) stream(x,[0,mouth+70],[0,mouth+6],t,IN,7);
@@ -155,7 +155,7 @@ function drawBody(c,kind,st){
   x.beginPath(); x.moveTo(-32,30); x.quadraticCurveTo(0,-12+st.v*20,27,20); x.strokeStyle=isIn?IN:EX; x.lineWidth=3; x.stroke();
   var bx=31+belly*.9;
   dot(x,39+chest,-16,8,FAINT); dot(x,bx,52,10,isIn?IN:EX);
-  text(x,'pecho: casi quieto',55+chest,-16,12,MUTED,'left'); text(x,'abdomen',bx+18,52,12,INK,'left');
+  text(x,'pecho: casi quieto',55+chest,-16,11/s,MUTED,'left'); text(x,'abdomen',bx+18,52,11/s,INK,'left');
   x.restore();
 }
 function drawArt(cv,arte,st){
