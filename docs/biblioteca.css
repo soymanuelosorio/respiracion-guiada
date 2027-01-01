@@ -1,7 +1,5 @@
 /* Biblioteca de respiraciones. Usa las variables del sistema de diseño (DESIGN.md). */
-#btn-library{margin-top:var(--s3);flex:0 0 auto}
 .lib>*{flex-shrink:0}
-.lib .nav .plain{display:flex;align-items:center;gap:2px;margin-left:calc(-1 * var(--s2))}
 .lib .large-title{margin:var(--s1) 0 var(--s2)}
 .lib h2.title2{margin:var(--s5) 0 var(--s2)}
 .lib h3{margin:var(--s5) 0 var(--s2);font-size:17px;font-weight:600}
@@ -10,22 +8,6 @@
 .seg{display:flex;gap:2px;background:var(--surface);border-radius:var(--r-pill);padding:2px;margin-top:var(--s3)}
 .seg button{flex:1;appearance:none;border:0;font:inherit;font-size:15px;font-weight:600;min-height:var(--hit);border-radius:var(--r-pill);background:none;color:var(--label-2);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--surface-2);color:var(--label)}
-
-.moment{background:var(--surface);border-radius:var(--r-m);margin-top:var(--s3);overflow:hidden}
-.moment summary{list-style:none;cursor:pointer;padding:var(--s4) var(--s4) 0}
-.moment summary::-webkit-details-marker{display:none}
-.moment summary strong{display:block;font-size:17px;font-weight:600}
-.moment summary small{display:block;font-size:13px;line-height:18px;color:var(--label-2)}
-.moment canvas{display:block;width:100%;height:44px;margin-top:var(--s1)}
-.rows{list-style:none;margin:0;padding:0 var(--s4)}
-.rows li+li{border-top:.5px solid var(--separator)}
-.rows a{display:grid;grid-template-columns:1fr auto;gap:2px var(--s3);align-items:center;min-height:var(--hit);padding:var(--s3) 0;color:inherit;text-decoration:none}
-.rows b{font-size:17px;font-weight:600}
-.rows em{font-style:normal;font-size:12px;line-height:16px;text-align:right;color:var(--label-2)}
-.rows em.s3{color:var(--inhale)}
-.rows em.s1{color:var(--label-3)}
-.rows span{grid-column:1/-1;font-size:13px;line-height:18px;color:var(--label-3)}
-.group.rows{padding-top:0;padding-bottom:0}
 
 .meter{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s1);margin-top:var(--s3)}
 .meter i{height:8px;border-radius:4px;background:var(--surface-2)}
@@ -41,6 +23,7 @@
 .sources{list-style:none;margin:0;padding:0}
 .sources a{display:flex;align-items:center;min-height:var(--hit);font-size:15px;line-height:20px;color:var(--inhale)}
 .lib .btn{margin-top:var(--s4)}
+.lib .btn[hidden]{display:none}
 
 .checks label{display:flex;gap:var(--s3);align-items:flex-start;min-height:var(--hit);padding:var(--s3) 0;font-size:15px;line-height:20px}
 .checks label+label{border-top:.5px solid var(--separator)}
@@ -50,11 +33,11 @@
 #screen-play{padding-left:14px;padding-right:14px}
 #play-word{color:var(--accent)}
 #play-canvas{display:block;width:100%;height:28vh;max-height:240px}
-#play-art{display:block;width:100%;height:200px;margin-top:var(--s2)}
+#play-art{display:block;width:100%;height:150px;margin-top:var(--s2)}
 #play-art.off{display:none}
 #play-skip{align-self:center;margin-top:var(--s2)}
 #play-skip[hidden]{display:none}
 #play-count small{font-size:.24em}
 
-@media (max-height:720px){ #play-art{height:150px} }
+@media (max-height:720px){ #play-art{height:110px} #screen-play canvas#play-canvas{height:24vh} }
 @media (prefers-reduced-motion:reduce){ .meter i.on{animation:none} }

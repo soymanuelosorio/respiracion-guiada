@@ -2,8 +2,6 @@
 #screen-intro{gap:0;scrollbar-width:none}
 #screen-intro::-webkit-scrollbar{display:none}
 #screen-intro>*{flex-shrink:0}
-#btn-history{padding:0;display:flex;align-items:center;justify-content:center;width:var(--hit)}
-#btn-library{display:none} /* el inicio ya lleva a la biblioteca con «Ver todas las respiraciones» */
 
 .h-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:var(--s2)}
 .h-sub{margin:var(--s1) 0 0;color:var(--label-2)}

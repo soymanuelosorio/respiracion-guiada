@@ -6,7 +6,7 @@
 var B=window.BIB, app=window.FibApp;
 var $=function(id){ return document.getElementById(id); };
 var intro=$('screen-intro');
-if(!B||!app||!intro||!$('btn-library')) return;
+if(!B||!app||!intro) return;
 var T=B.T, SUAVES=B.TODAS[0].t, KEY='fib.practica', DAY_KEYS=['L','M','M','J','V','S','D'];
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 function known(id){ return Object.prototype.hasOwnProperty.call(T,id); }
@@ -44,30 +44,28 @@ function openTech(id){
   try{ history.pushState(null,'','#r/'+id); }catch(e){ return; }
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
-function openLibrary(moment){
-  $('btn-library').click(); $('tab-mom').click();
-  var list=document.querySelectorAll('#lib-mom details.moment'), screen=$('screen-lib');
-  Array.prototype.forEach.call(list,function(d,i){ d.open=i===(moment===undefined?0:moment); });
-  screen.scrollTop=moment===undefined?0:Math.max(0,list[moment].offsetTop-16);
-}
+function openLibrary(moment){ if(window.FibUI) window.FibUI.go(moment===undefined?'#respiraciones':'#m/'+moment); }
 
 /* ---------- respirar ahora: siempre una lenta y sin retenciones ---------- */
 function nowPick(h){ return h>=20||h<5?'coherente':'exhalacion'; }
 function momentForHour(h){ return h>=21||h<5?1:(h<11?2:(h<18?3:2)); }
 function firstMinutes(id){ return T[id].min?T[id].min[0]:0; }
-var quick=false; /* si se empezó desde aquí, al salir se vuelve al inicio y no a la ficha */
-$('h-now').addEventListener('click',function(){
-  openTech(nowPick(new Date().getHours()));
-  var start=$('tech-start'); if(start){ quick=true; start.click(); }
-});
+var back=null; /* si se empezó sin pasar por la ficha, al salir se vuelve a donde se estaba */
+function start(id){
+  var from=location.hash;
+  openTech(id);
+  var b=$('tech-start'); if(b){ back=from; b.click(); }
+}
+$('h-now').addEventListener('click',function(){ start(nowPick(new Date().getHours())); });
 ['play-exit','play-exit-2','play-close'].forEach(function(id){
   var b=$(id); if(!b) return;
   b.addEventListener('click',function(){
-    if(!quick) return; quick=false;
-    try{ history.pushState(null,'',location.pathname+location.search); }catch(e){ return; }
-    window.dispatchEvent(new PopStateEvent('popstate'));
+    if(back===null) return;
+    var to=back; back=null;
+    if(window.FibUI) window.FibUI.go(to);
   });
 });
+window.FibHome={start:start,practice:practice,week:week};
 
 /* ---------- pintar ---------- */
 function ease(p){ return .5-.5*Math.cos(Math.PI*p); }
@@ -130,18 +128,11 @@ $('h-share').addEventListener('click',function(){
 });
 
 intro.addEventListener('click',function(e){
-  if(!e.target.closest('#h-now')) quick=false;
+  if(!e.target.closest('#h-now')) back=null;
   var m=e.target.closest('[data-moment]'); if(m) return openLibrary(Number(m.getAttribute('data-moment')));
   var t=e.target.closest('[data-tech]'); if(t) return openTech(t.getAttribute('data-tech'));
 });
 $('h-all').addEventListener('click',function(){ openLibrary(); });
-/* el historial solo ofrece borrar si hay sesiones de Fibonacci: aquí también cuentan las demás */
-var historial=$('screen-history');
-if(historial) new MutationObserver(function(){
-  if(historial.classList.contains('is-active')&&practice().length) $('btn-clear').style.display='';
-}).observe(historial,{attributes:true,attributeFilter:['class']});
-var clear=$('btn-clear-yes');
-if(clear) clear.addEventListener('click',function(){ try{ localStorage.removeItem(KEY); }catch(e){} });
 new MutationObserver(function(){ if(intro.classList.contains('is-active')) render(); }).observe(intro,{attributes:true,attributeFilter:['class']});
 render();
 })();

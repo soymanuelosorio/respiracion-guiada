@@ -21,26 +21,27 @@ function screen(id,label,html){
   s.className='screen'; s.id='screen-'+id; s.setAttribute('aria-label',label); s.innerHTML=html;
   $('app').appendChild(s); return s;
 }
-var libEl=screen('lib','Respiraciones',
-  '<div class="nav"><button class="plain" id="lib-back">'+BACK+'<span>Inicio</span></button></div>'+
-  '<h1 class="large-title">Respiraciones</h1>'+
-  '<p class="subhead">Elige según tu momento. La línea muestra el ritmo.</p>'+
-  '<div class="seg"><button id="tab-mom" aria-pressed="true">Momentos</button><button id="tab-all" aria-pressed="false">Todas</button></div>'+
-  '<div id="lib-mom"></div><div id="lib-all" hidden></div>'+
-  '<p class="footnote" style="margin-top:24px">Es una guía visual de respiración, no un tratamiento ni consejo médico.</p>');
-var techEl=screen('tech','Técnica','<div class="nav"><button class="plain" id="tech-back">'+BACK+'<span>Respiraciones</span></button></div><div id="tech-body" class="lib"></div>');
-var gateEl=screen('gate','Aviso de seguridad','<div class="nav"><button class="plain" id="gate-back">'+BACK+'<span>Volver</span></button></div><div id="gate-body" class="lib"></div>');
+var libEl=screen('lib','Respiraciones','<h1 class="large-title">Respiraciones</h1><div id="lib-body"></div>');
+var techEl=screen('tech','Técnica','<div class="nav"><button class="u-back" id="tech-back">'+BACK+'<span id="tech-back-label">Respiraciones</span></button></div><div id="tech-body" class="lib"></div>');
+var gateEl=screen('gate','Aviso de seguridad','<div class="nav"><button class="u-back" id="gate-back">'+BACK+'<span>Volver</span></button></div><div id="gate-body" class="lib"></div>');
+var XI='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+var PI='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+var SEGURO='Sentado o acostado. Nunca manejando ni en el agua, tampoco en la ducha.';
 screen('play','Sesión guiada',
-  '<div class="nav"><p class="subhead" id="play-name"></p><button class="exit" id="play-exit">Salir</button></div>'+
+  '<div class="nav"><button class="u-icon" id="play-exit" aria-label="Salir">'+XI+'</button><p class="subhead" id="play-name"></p><button class="u-icon" id="play-hold" aria-label="Pausar">'+PI+'</button></div>'+
+  '<p class="safe-now" id="play-safe">'+SEGURO+'</p>'+
   '<div class="stage"><div class="phase" id="play-word" aria-live="polite"></div><div class="count" id="play-count"></div>'+
   '<canvas id="play-canvas" aria-hidden="true"></canvas><canvas id="play-art" aria-hidden="true"></canvas>'+
+  '<p class="p-how" id="play-how"></p>'+
   '<button class="exit" id="play-skip" hidden>Respirar ya</button></div>'+
+  '<div class="p-bar" aria-hidden="true"><i id="play-bar"></i></div>'+
   '<div class="run-foot"><span id="play-foot"></span></div>'+
-  '<div class="pause" id="play-pause"><h2 class="title2">En pausa</h2><p>La sesión se detuvo porque saliste de la pantalla.</p><button class="btn btn-primary" id="play-resume">Continuar</button><button class="exit" id="play-exit-2">Salir</button></div>'+
-  '<div class="pause" id="play-done"><h2 class="title2">Sesión terminada</h2><p id="play-done-text"></p><button class="btn btn-primary" id="play-again">Repetir</button><button class="exit" id="play-close">Volver</button></div>');
+  '<div class="pause" id="play-pause"><h2 class="title2">En pausa</h2><p id="play-pause-why"></p><button class="btn btn-primary" id="play-resume">Continuar</button><button class="exit" id="play-exit-2">Salir</button></div>'+
+  '<div class="pause" id="play-done"><div class="d-ring" aria-hidden="true"><span id="play-time"></span></div><h2 class="title2">Sesión terminada</h2><p id="play-done-text"></p><div id="play-week" style="width:100%;max-width:360px"></div>'+
+  '<div class="row" style="width:100%;max-width:360px"><button class="btn btn-secondary" id="play-share">Compartir</button><button class="btn btn-primary" id="play-again">Repetir</button></div><p class="footnote" id="play-share-note" role="status"></p><button class="exit" id="play-close">Volver</button></div>');
 libEl.classList.add('lib');
 var X=window.FibExtras;
-if(X) X.block($('play-done'));
+if(X) X.block($('play-done'),$('play-share').parentNode);
 var A=window.FibAudio;
 if(A) A.controls(document.querySelector('#screen-play .run-foot'),true);
 
@@ -224,31 +225,30 @@ function drawPlan(c,d,t){
   text(x,'Una ronda',pad,12,13,INK,'left');
 }
 
-/* ---------- lista ---------- */
-function row(id,right,cls,note){
-  var name=id==='fibonacci'?'Fibonacci':T[id].n;
-  var href=id==='fibonacci'?'#':'#r/'+id;
-  return '<li><a href="'+href+'"><b>'+esc(name)+'</b><em class="'+cls+'">'+esc(right)+'</em>'+(note?'<span>'+esc(note)+'</span>':'')+'</a></li>';
+/* la línea que corre, con el punto en el centro: rápidas, retenciones y descansos */
+function drawFlow(c,f,t,back,fwd,color){
+  var x=c.x, w=c.w, h=c.h, base=h-18, top=18, X=function(u){ return (u-(t-back))/(back+fwd)*w; }, Y=function(v){ return base-v*(base-top); };
+  var all=[], done=[], i, u, p;
+  for(i=0;i<=240;i++){ u=t-back+(back+fwd)*i/240; p=[X(u),Y(f(u))]; all.push(p); if(u<=t && u>=0) done.push(p); }
+  line(x,all,'rgba(255,255,255,.18)',2);
+  done.push([X(t),Y(f(t))]); line(x,done,color,3);
+  dot(x,X(t),Y(f(t)),18,color,.22); dot(x,X(t),Y(f(t)),8,color); dot(x,X(t),Y(f(t)),3,INK);
 }
-(function buildLibrary(){
-  var mom=$('lib-mom');
-  B.MOMENTOS.forEach(function(m,i){
-    mom.insertAdjacentHTML('beforeend','<details class="moment"'+(i?'':' open')+'><summary><strong>'+esc(m.n)+'</strong><small>'+esc(m.s)+'</small><canvas class="pace" data-i="'+i+'" aria-hidden="true"></canvas></summary><ul class="rows">'+
-      m.t.map(function(r){ return row(r[0],RESPALDO[r[1]],'s'+r[1],r[2]); }).join('')+'</ul></details>');
-  });
-  mom.insertAdjacentHTML('beforeend',
-    '<p class="footnote" style="margin-top:16px">La etiqueta dice cuánto respaldo hay para ese uso, no para la técnica en general. Ningún uso tiene evidencia sólida.</p>'+
-    '<h3>Donde tradición y estudios no coinciden</h3>'+
-    '<p class="subhead">El yoga dice que la fosa derecha activa y la izquierda calma: no está bien establecido. El 4-7-8 es muy popular para dormir y casi no se ha estudiado para eso. Las tradiciones usan la respiración sobre todo para aquietar u observar la mente, no para quitar un síntoma.</p>');
-  var all=$('lib-all');
-  B.TODAS.forEach(function(g){
-    all.insertAdjacentHTML('beforeend','<h2 class="title2">'+esc(g.n)+' · '+g.t.length+'</h2><p class="footnote">'+esc(g.s)+'</p><ul class="group rows" style="margin-top:12px">'+
-      g.t.map(function(id){ return row(id,T[id].evt.split(',')[0],'',T[id].que); }).join('')+'</ul>');
-  });
-})();
-function tab(all){
-  $('lib-mom').hidden=all; $('lib-all').hidden=!all;
-  $('tab-mom').setAttribute('aria-pressed',String(!all)); $('tab-all').setAttribute('aria-pressed',String(all));
+/* una frase con el cómo de esta fase */
+function how(t,st){
+  var a=t.arte||{}, i=st.type==='in'||st.type==='top', e=st.type==='ex';
+  if(a.cuerpo==='inverso') return i?'El abdomen entra un poco':(e?'El abdomen sale':'');
+  if(a.cuerpo) return t.rapida?'Por la nariz, con el abdomen':(i?'Que suba el abdomen':(e?'El pecho casi no se mueve':''));
+  switch(a.rostro){
+    case 'nariz': case 'oceano': return i||e?'Por la nariz':'';
+    case 'narinas': return i||e?'Por la fosa '+(st.side==='der'?'derecha':'izquierda'):'';
+    case 'labios': return i?'Por la nariz':(e?'Con los labios como para soplar':'');
+    case 'suspiro': return st.type==='top'?'Un sorbo corto más':(i?'Por la nariz':(e?'Suelta por la boca':''));
+    case 'narizboca': return i?'Por la nariz':(e?'Por la boca':'');
+    case 'boca': return i?'Por la boca':(e?'Por la nariz':'');
+    case 'abeja': return i?'Por la nariz':(e?'Con la boca cerrada: «mmmm»':'');
+  }
+  return '';
 }
 
 /* ---------- ficha ---------- */
@@ -265,33 +265,54 @@ function options(t){
   if(t.aguantes) return {list:t.aguantes,label:function(v){ return 'Retener '+v+' s'; }};
   return null;
 }
-function openTech(id){
-  var t=T[id]; if(!t) return;
-  current=id;
-  var o=options(t); choice=o?o.list[0]:0;
-  var h='<h1 class="large-title">'+esc(t.n)+'</h1><p class="subhead">'+esc(t.que)+'</p>'+meter(t);
-  if(t.tipo!=='leer'){
-    if(t.ritmo) h+='<canvas class="viz" id="viz-wave" style="height:130px" aria-hidden="true"></canvas>';
-    if(t.rapida||t.retencion||t.tabla) h+='<canvas class="viz" id="viz-plan" style="height:140px" aria-hidden="true"></canvas>';
-    if(t.arte.rostro||t.arte.cuerpo) h+='<canvas class="viz" id="viz-art" style="height:210px" aria-hidden="true"></canvas>';
-    h+='<h3>Cómo se hace</h3><ol class="steps">'+t.como.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ol>';
-    if(o){ h+='<div class="seg" id="tech-seg">'+o.list.slice().sort(function(a,b){ return a-b; }).map(function(v){ return '<button data-v="'+v+'" aria-pressed="'+(v===choice)+'">'+o.label(v)+'</button>'; }).join('')+'</div>'; }
-    h+='<button class="btn btn-primary" id="tech-start">Empezar</button>';
-    h+='<div class="sound" id="tech-sound"><p class="footnote">Para practicar con los ojos cerrados: activa el sonido. La música es opcional.</p></div>';
-    h+='<div class="care"><p>'+esc(t.cuidado)+'</p><p style="margin-top:8px">Sentado o acostado. Nunca manejando ni en el agua, tampoco en la ducha.'+(t.cuidado.indexOf('consulta antes')<0?' Con embarazo o problemas de corazón, pulmón o epilepsia, consulta antes.':'')+'</p></div>';
-  }
-  h+='<h3>Qué dicen los estudios</h3><p class="subhead">'+esc(t.estudios)+'</p>';
+var from=['#respiraciones','Respiraciones'];
+var FROM={'screen-intro':['','Hoy'],'screen-lib':['#respiraciones','Respiraciones'],'screen-progress':['#progreso','Progreso']};
+var PHASE={in:'Inhala',top:'Otro sorbo',hold:'Sostén',ex:'Exhala',rest:'Sin aire'};
+function noteFrom(){
+  var a=document.querySelector('#app>.screen.is-active'); if(!a) return;
+  if(FROM[a.id]) from=FROM[a.id];
+  else if(a.id==='screen-moment') from=['#m/'+(window.FibUI?window.FibUI.moment():0),'Momento'];
+}
+function studies(t){
+  var h=meter(t)+'<p>'+esc(t.estudios)+'</p>';
   if(t.placebo) h+='<canvas class="viz" id="viz-trial" style="height:150px" role="img" aria-label="'+esc(t.placebo)+'"></canvas><p class="footnote">Alturas ilustrativas.</p>';
   if(t.pulso) h+='<canvas class="viz" id="viz-heart" style="height:92px" aria-hidden="true"></canvas><p class="footnote">Ilustración de lo que pasa al respirar lento. No es tu pulso.</p>';
-  if(t.tipo==='leer') h+='<h3>Por qué no la guiamos</h3><p class="subhead">'+esc(t.porque)+'</p>';
   h+='<h3>Fuentes</h3><ul class="sources">'+t.src.map(function(k){ var s=B.SRC[k]; return '<li><a href="'+s[1]+'" target="_blank" rel="noopener">'+esc(s[0])+'</a></li>'; }).join('')+'</ul>';
+  return '<div class="lib">'+h+'</div>';
+}
+function openTech(id){
+  var t=T[id]; if(!t) return;
+  noteFrom();
+  current=id;
+  var o=options(t); choice=o?o.list[0]:0;
+  var h='<h1 class="large-title">'+esc(t.n)+'</h1><p class="subhead">'+esc(t.que)+'</p>';
+  if(t.tipo!=='leer'){
+    var viz='';
+    if(t.ritmo) viz+='<canvas class="viz" id="viz-wave" style="height:130px" aria-hidden="true"></canvas><div class="t-beats">'+t.ritmo.map(function(s){ return '<span><b>'+s[1]+' s</b>'+(s[0]==='rest'&&t.ritmo.length===3?'Pausa':PHASE[s[0]])+'</span>'; }).join('')+'</div>';
+    if(t.rapida||t.retencion||t.tabla) viz+='<canvas class="viz" id="viz-plan" style="height:140px" aria-hidden="true"></canvas>';
+    if(viz) h+='<div class="t-rhythm">'+viz+'</div>';
+    h+='<h3>Cómo se hace</h3><ol class="steps">'+t.como.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ol>';
+    if(t.arte.rostro||t.arte.cuerpo) h+='<canvas class="viz" id="viz-art" style="height:210px" aria-hidden="true"></canvas>';
+    h+='<div class="care"><p>'+esc(t.cuidado)+'</p><p style="margin-top:8px">'+SEGURO+(t.cuidado.indexOf('consulta antes')<0?' Con embarazo o problemas de corazón, pulmón o epilepsia, consulta antes.':'')+'</p></div>';
+    h+='<div class="sound" id="tech-sound"><p class="footnote">Para practicar con los ojos cerrados: activa el sonido. La música es opcional.</p></div>';
+  }else{
+    h+='<h3>Por qué no la guiamos</h3><p class="subhead">'+esc(t.porque)+'</p>';
+  }
+  h+='<div class="u-group t-studies"><button class="u-row" id="tech-studies"><span class="u-grow"><b>Qué dicen los estudios</b><small>Evidencia: '+esc(t.evt)+'</small></span><svg class="u-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="m1 1 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+  if(t.tipo!=='leer'){
+    h+='<div class="t-dock">';
+    if(o){ h+='<div class="seg" id="tech-seg">'+o.list.slice().sort(function(a,b){ return a-b; }).map(function(v){ return '<button data-v="'+v+'" aria-pressed="'+(v===choice)+'">'+o.label(v)+'</button>'; }).join('')+'</div>'; }
+    h+='<button class="btn btn-primary" id="tech-start">'+(t.tipo==='puerta'?'Revisar el aviso y empezar':'Empezar')+'</button></div>';
+  }
   $('tech-body').innerHTML=h;
+  $('tech-back-label').textContent=from[1];
   var seg=$('tech-seg');
   if(seg) seg.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     choice=Number(b.getAttribute('data-v'));
     Array.prototype.forEach.call(seg.children,function(x){ x.setAttribute('aria-pressed',String(x===b)); });
   });
+  $('tech-studies').addEventListener('click',function(){ if(window.FibUI) window.FibUI.sheet('Qué dicen los estudios',studies(t)); });
   var sound=$('tech-sound');
   if(sound && A){
     A.controls(sound);
@@ -314,16 +335,19 @@ function openGate(){
     '<div class="group checks" style="margin-top:16px">'+RIESGOS.map(function(r,i){ return '<label><input type="checkbox" class="risk" id="risk'+i+'">'+esc(r)+'</label>'; }).join('')+'</div>'+
     '<div class="group checks" style="margin-top:12px"><label><input type="checkbox" id="risk-none">Tengo 18 años o más y nada de la lista me aplica. Estoy sentado o acostado, lejos del agua y no voy a manejar.</label></div>'+
     '<button class="btn btn-primary" id="gate-go" disabled>Continuar</button>'+
-    '<div class="care"><p id="gate-msg" role="status">'+esc(t.cuidado)+'</p></div>';
+    '<div class="care"><p id="gate-msg" role="status">'+esc(t.cuidado)+'</p></div>'+
+    '<button class="btn btn-secondary" id="gate-alt" hidden>Ver Exhalación prolongada</button>';
   var none=$('risk-none'), risks=Array.prototype.slice.call(document.querySelectorAll('#gate-body .risk'));
   function check(){
     var any=risks.some(function(r){ return r.checked; });
     $('gate-go').disabled=any||!none.checked;
+    $('gate-alt').hidden=!any;
     $('gate-msg').textContent=any?'Con eso marcado, esta práctica no es para ti. En la biblioteca hay respiraciones lentas.':t.cuidado;
   }
   none.addEventListener('change',function(){ if(none.checked) risks.forEach(function(r){ r.checked=false; }); check(); });
   risks.forEach(function(r){ r.addEventListener('change',function(){ if(r.checked) none.checked=false; check(); }); });
   $('gate-go').addEventListener('click',startPlay);
+  $('gate-alt').addEventListener('click',function(){ go('#r/exhalacion'); });
   app.show('gate'); $('screen-gate').scrollTop=0;
 }
 
@@ -371,6 +395,8 @@ function startPlay(){
   $('play-name').textContent=t.n;
   $('play-pause').classList.remove('show'); $('play-done').classList.remove('show');
   $('play-art').classList.toggle('off',!(t.arte.rostro||t.arte.cuerpo));
+  $('play-share-note').textContent=''; $('play-safe').classList.remove('off');
+  P.total=P.steps.reduce(function(a,s){ return a+s.d; },0);
   app.show('play'); if(A) A.arm(); wakeOn();
   app.track('lib_empezo',{tecnica:current});
   cancelAnimationFrame(P.raf);
@@ -382,8 +408,10 @@ function finish(){
   if(X) X.done();
   if(A) A.end();
   $('play-done-text').textContent=T[current].n+' · '+mmss(P.elapsed)+' min. Respira normal un momento antes de levantarte.';
-  $('play-done').classList.add('show');
+  $('play-time').textContent=mmss(P.elapsed);
   app.track('lib_termino',{tecnica:current});
+  $('play-week').innerHTML=window.FibUI?window.FibUI.weekHead()+'<div class="u-group u-pad">'+window.FibUI.weekHtml()+'</div>':'';
+  $('play-done').classList.add('show'); $('play-done').scrollTop=0;
 }
 function next(){
   P.i++; P.t=0;
@@ -415,47 +443,50 @@ function paint(){
   var skip=$('play-skip'); if(skip.hidden===!!s.saltar) skip.hidden=!s.saltar;
   var label=s.k==='sostener'?'Soltar ya':'Respirar ya'; if(skip.textContent!==label) skip.textContent=label;
   if(!c) return;
-  var x=c.x, cx=c.w/2, cy=c.h/2;
+  var x=c.x, cx=c.w/2, cy=c.h/2, i, before=0;
+  for(i=0;i<P.i;i++) before+=P.steps[i].d;
+  $('play-bar').style.width=Math.min(100,(before+P.t)/P.total*100)+'%';
+  $('play-safe').classList.toggle('off',P.elapsed>11);
+  var say='';
   if(s.k==='prep'){
     put('Prepárate',left+'<small>s</small>',t.n,PREP);
     if(A) A.cue('prep',{kind:'prep',dur:s.d-P.t,total:s.d,say:'Prepárate',tick:true});
-    dot(x,cx,cy,26+8*Math.sin(P.t*2),PREP,.25);
+    drawFlow(c,function(){ return 0; },P.t,3,3,PREP);
     if(t.ritmo) st={type:'rest',v:0,time:0,side:'izq'};
   }else if(s.k==='ciclo'){
     var a=at(t.ritmo,P.t); st=a; st.time=P.elapsed;
     var word=t.ritmo.length===3&&a.type==='rest'?'Pausa':WORD[a.type];
     put(word,a.left+'<small>s</small>',(s.i+1)+' de '+s.n,colorOf(a.type));
     if(A) A.cue(P.i+':'+a.k,cycleCue(t,a.type,a.side,a.rem,t.ritmo[a.k][1],s.i<2));
+    say=how(t,a);
     drawCycle(c,t.ritmo,a);
   }else if(s.k==='libre'){
     put('Observa el aire',mmss(s.d-P.t),'Sin cambiar el ritmo',PREP);
     if(A){ var min=Math.floor(P.t/60); A.cue(P.i+':m'+min,{kind:'bell',dur:1.3,say:min?'':'Observa el aire sin cambiarlo'}); }
-    dot(x,cx,cy,30,PREP,.18); dot(x,cx,cy,8,PREP,.8);
+    drawFlow(c,function(){ return 0; },P.t,3,3,PREP);
   }else if(s.k==='rapida'){
     var n=Math.min(s.total,Math.floor(P.t/s.periodo)+1);
     st=quick(P.t,s.periodo,s.soloSalida); st.time=P.elapsed;
-    var out=st.type==='ex', v=st.v;
+    var out=st.type==='ex';
+    say=how(t,st);
     if(A){
       var voz='';
       if(n===1 && !out) voz='Ronda '+(s.r+1)+' de '+s.rondas+'. '+(s.soloSalida?'Saca el aire con cada golpe.':(s.hondo?'Respira hondo con el sonido.':'Respira con el sonido.'));
       else if(!out) voz=n===s.total?'Última':((s.periodo>=2||n%5===0)?String(n):'');
       A.cue(P.i+':'+n+(out?'x':'i'),{kind:s.soloSalida?(out?'punch':''):(out?'out':'in'),dur:s.periodo/2,say:voz}); }
     put(s.soloSalida?(out?'Saca':'Suelta'):(out?'Exhala':'Inhala'),String(n),ronda+' · '+s.total+' respiraciones',out?EX:IN);
-    var r=22+v*Math.min(70,cy-24);
-    dot(x,cx,cy,r+14,IN,.1); dot(x,cx,cy,r,out?EX:IN,.38);
-    for(var i=0;i<s.total&&i<40;i++) dot(x,cx+(i-(s.total-1)/2)*Math.min(12,(c.w-30)/s.total),c.h-8,3,i<n?INK:'#3a3a3c');
+    drawFlow(c,function(u){ return u<0?0:quick(u,s.periodo,s.soloSalida).v; },P.t,s.periodo*2,s.periodo*2,out?EX:IN);
   }else if(s.k==='sin-aire'||s.k==='retener'){
     var up=s.k==='sin-aire';
     if(A) A.cue(P.i+':h',up?{kind:'waiting',dur:s.d-P.t,total:s.d,tick:true,soft:true,say:'Suelta el aire y quédate sin él mientras estés cómodo. Toca la pantalla para respirar.'}
       :{kind:'full',dur:s.d-P.t,total:s.d,tick:true,count:true,say:'Retén, '+s.d+' segundos'});
     put(up?'Quédate sin aire':'Retén',up?Math.floor(P.t)+'<small>s</small>':left+'<small>s</small>',ronda+(up?' · solo mientras estés cómodo':''),EX);
-    var R=Math.min(70,cy-10), ang=P.t*.9;
-    x.lineWidth=6; x.lineCap='round'; x.beginPath(); x.arc(cx,cy,R,0,Math.PI*2); x.strokeStyle='#2c2c2e'; x.stroke();
-    x.beginPath(); x.arc(cx,cy,R,ang,ang+1.4); x.strokeStyle=EX; x.stroke();
+    var nivel=up?0:.5;
+    drawFlow(c,function(){ return nivel; },P.t,3,3,EX);
   }else if(s.k==='sostener'){
     put('Inhala hondo y sostén',left+'<small>s</small>',ronda,IN);
     if(A) A.cue(P.i+':s',{kind:'full',dur:s.d-P.t,total:s.d,tick:true,count:true,say:'Inhala hondo y sostén'});
-    dot(x,cx,cy,30+Math.min(60,cy-30)*ease(P.t/2),IN,.35);
+    drawFlow(c,function(u){ return ease(u/2); },P.t,3,3,IN);
   }else if(s.k==='descanso'){
     put('Respira normal',left+'<small>s</small>',ronda,PREP);
     if(A){
@@ -463,11 +494,21 @@ function paint(){
       if(sigue && sigue.k!=='descanso' && s.d-P.t<=3) A.cue(P.i+':p',{kind:'prep',dur:s.d-P.t,total:3,say:'Prepárate',tick:true});
       else A.cue(P.i+':d',{kind:'rest',dur:s.d-P.t-(sigue?3:0),total:s.d-(sigue?3:0),tick:true,soft:true,say:'Respira normal'});
     }
-    dot(x,cx,cy,34+10*Math.sin(P.t*1.6),PREP,.25);
+    drawFlow(c,function(u){ return u<0?0:.4*(.5-.5*Math.cos(u*Math.PI/4)); },P.t,4,4,PREP);
   }
+  if($('play-how').textContent!==say) $('play-how').textContent=say;
   drawArt($('play-art'),t.arte,st);
 }
-function pausePlay(){ if(P.on&&!P.paused){ P.paused=true; $('play-pause').classList.add('show'); if(A) A.stop(); } }
+function pausePlay(own){ if(P.on&&!P.paused){ P.paused=true; $('play-pause-why').textContent=own===true?'Respira normal. Sigue cuando quieras.':'La sesión se detuvo porque saliste de la pantalla.'; $('play-pause').classList.add('show'); if(A) A.stop(); } }
+function shareApp(){
+  var url=location.origin+location.pathname.replace(/index\.html$/,''), note=$('play-share-note');
+  function copy(){
+    if(!navigator.clipboard){ note.textContent='Copia este enlace: '+url; return; }
+    navigator.clipboard.writeText(url).then(function(){ note.textContent='Enlace copiado.'; },function(){ note.textContent='Copia este enlace: '+url; });
+  }
+  if(navigator.share) navigator.share({title:'Respira',text:'Respira un momento conmigo.',url:url}).catch(function(e){ if(!e||e.name!=='AbortError') copy(); });
+  else copy();
+}
 function resumePlay(){ if(P.on&&P.paused){ P.paused=false; P.last=performance.now(); $('play-pause').classList.remove('show'); wakeOn(); if(A) A.arm(); } }
 function leavePlay(){ stopPlay(); openTech(current); }
 
@@ -540,16 +581,7 @@ $('screen-play').addEventListener('click',function(e){
 var t0=performance.now();
 function idle(now){
   var t=still?2.5:(now-t0)/1000+2.5;
-  if(libEl.classList.contains('is-active')){
-    Array.prototype.forEach.call(libEl.querySelectorAll('canvas.pace'),function(cv){
-      var c=canvas(cv,44); if(!c) return;
-      var m=B.MOMENTOS[cv.getAttribute('data-i')], inh=m.r[0], exh=m.r[1], per=inh+exh, span=18, pts=[];
-      var val=function(u){ var q=((u%per)+per)%per; return q<inh?ease(q/inh):1-ease((q-inh)/exh); };
-      for(var k=0;k<=220;k++){ var u=t+span*k/220-span*.6; pts.push([c.w*k/220,36-val(u)*28]); }
-      line(c.x,pts,'rgba(126,224,255,.5)',2);
-      dot(c.x,c.w*.6,36-val(t)*28,5,((t%per)+per)%per<inh?IN:EX);
-    });
-  }else if(techEl.classList.contains('is-active') && current){
+  if(techEl.classList.contains('is-active') && current){
     var d=T[current], c, a=d.ritmo?at(d.ritmo,t):at([['in',4,0,1],['ex',6,1,0]],t);
     if($('viz-wave') && (c=canvas($('viz-wave')))) drawCycle(c,d.ritmo,a);
     if($('viz-art')) drawArt($('viz-art'),d.arte,d.rapida?quick(t,d.rapida.periodo,d.rapida.soloSalida):a);
@@ -565,10 +597,12 @@ requestAnimationFrame(idle);
    La pantalla cambia de una vez al tocar; la dirección se anota aparte para que «atrás» funcione.
    Así sigue sirviendo en visores que no avisan cuando cambia la dirección. */
 function route(h){
+  if($('screen-run').classList.contains('is-active')) return; /* Fibonacci en curso: no se interrumpe */
   if(P.on) stopPlay();
   if(A) A.stop();
   if(h==='#respiraciones'){ app.show('lib'); }
   else if(h.indexOf('#r/')===0 && T.hasOwnProperty(h.slice(3))){ openTech(h.slice(3)); }
+  else if(/^#(m\/|progreso)/.test(h)){ return; } /* las atiende app.js */
   else if(libEl.classList.contains('is-active')||techEl.classList.contains('is-active')||gateEl.classList.contains('is-active')||$('screen-play').classList.contains('is-active')){ app.home(); }
 }
 function go(h){
@@ -582,19 +616,15 @@ libEl.addEventListener('click',function(e){
   var h=a.getAttribute('href'); go(h==='#'?'':h);
 });
 
-var home=$('screen-intro').querySelector('.practice');
-home.insertAdjacentHTML('afterend','<button class="btn btn-secondary" id="btn-library">Más respiraciones, según tu momento</button>');
-$('btn-library').addEventListener('click',function(){ go('#respiraciones'); app.track('lib_abrio',{}); });
-$('lib-back').addEventListener('click',function(){ go(''); });
-$('tech-back').addEventListener('click',function(){ go('#respiraciones'); });
+$('tech-back').addEventListener('click',function(){ if(window.FibUI) window.FibUI.go(from[0]); else go(from[0]); });
 $('gate-back').addEventListener('click',function(){ openTech(current); });
-$('tab-mom').addEventListener('click',function(){ tab(false); });
-$('tab-all').addEventListener('click',function(){ tab(true); });
 $('play-exit').addEventListener('click',leavePlay);
 $('play-exit-2').addEventListener('click',leavePlay);
 $('play-close').addEventListener('click',leavePlay);
 $('play-again').addEventListener('click',function(){ if(T[current].tipo==='puerta') openGate(); else startPlay(); });
 $('play-resume').addEventListener('click',resumePlay);
+$('play-hold').addEventListener('click',function(){ pausePlay(true); });
+$('play-share').addEventListener('click',shareApp);
 $('play-skip').addEventListener('click',function(){ if(P.on&&next()) paint(); });
 document.addEventListener('visibilitychange',function(){ if(document.hidden) pausePlay(); });
 window.addEventListener('blur',pausePlay);

@@ -104,7 +104,7 @@ Si alguien propone meter cualquiera de la segunda lista en la v1, la respuesta e
 
 ## 4. Las pantallas
 
-Cinco pantallas, una sola ruta. No hay menú, no hay navegación lateral, no hay ajustes. Todo se toca con el pulgar.
+**Cambiado el 1 de enero de 2027** por decisión de Manuel («Sí, aplica este rediseño»): tres pestañas abajo, **Hoy**, **Respiraciones** y **Progreso**. Sin menú lateral. Los pocos ajustes (sonido, recordatorio, agregar a inicio y borrar historial) viven en Progreso. Mandan las secciones «Inicio» y «Estructura» de [DESIGN.md](DESIGN.md). Antes: «Cinco pantallas, una sola ruta. No hay menú, no hay navegación lateral, no hay ajustes». Todo se toca con el pulgar.
 
 ### 4.1 Inicio
 
@@ -112,7 +112,7 @@ Cinco pantallas, una sola ruta. No hay menú, no hay navegación lateral, no hay
 
 **Qué se ve:** el nombre del producto, una línea que explica la escalera (1, 2, 3, 5, 8 y 13), una tarjeta con la onda completa dibujada en pequeño y los seis chips de los niveles, el aviso de mareo, y un botón grande de «Empezar». Al pie: «Sin cuenta · Sin anuncios · Nada sale de tu teléfono» y la línea de que es una guía visual, no un tratamiento.
 
-**Qué se toca:** «Empezar». Nada más. No hay ajustes de duración ni de patrón, porque no existen. El sonido y la música se ajustan en la sesión, plegados bajo «Sonido y música».
+**Qué se toca:** «Empezar». Nada más. No hay ajustes de duración ni de patrón, porque no existen. El sonido y la música se ajustan en la sesión, plegados bajo «Sonido y música», y en la pestaña Progreso.
 
 **Detalle:** si ya hay un récord guardado, se puede mostrar en pequeño («tu récord: nivel 6»). No es obligatorio en la v1.
 
@@ -143,6 +143,8 @@ Cinco pantallas, una sola ruta. No hay menú, no hay navegación lateral, no hay
 **Regla:** la tarjeta no lleva el nombre de Manuel ni marca personal. Es del producto. **Cambiado el 1 de enero de 2027** por decisión de Manuel: lleva el enlace de la app como texto pequeño y legible (no como código QR), y el mensaje al compartir también lo incluye.
 
 ### 4.5 Historial
+
+**Cambiado el 1 de enero de 2027:** ahora está en la pestaña Progreso y reúne las sesiones de todas las respiraciones. Lo que sigue describe la v1.
 
 **Qué se ve:** las últimas sesiones, de la más reciente a la más vieja: fecha corta, nivel alcanzado y si completó la escalera. Arriba, el récord. Si no hay sesiones, un estado vacío que invita a empezar.
 
@@ -347,9 +349,9 @@ Estas son las decisiones cerradas con Manuel. Se respetan tal cual:
 - **Sin récords ni metas de retención.** «Respirar ya» siempre visible y tope de 90 segundos.
 - **Nombres descriptivos**, no marcas registradas de otros.
 - **Sin promesas de salud.** Se dice lo que midió cada estudio.
-- La sesión de Fibonacci no cambia.
+- La sesión de Fibonacci conserva su onda, su punto y su conteo.
 
-Código: `docs/tecnicas.js` (textos, ritmos y momentos), `docs/biblioteca.js` y `docs/biblioteca.css`.
+Código: `docs/tecnicas.js` (textos, ritmos y momentos), `docs/biblioteca.js`, `docs/biblioteca.css`, `docs/app.js` y `docs/app.css` (lista, momentos y pestañas).
 
 ---
 

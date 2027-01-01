@@ -189,12 +189,6 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
 .screen:not(.is-active) .pause{visibility:hidden;pointer-events:none;transition:none}
 .pause p{margin:0;font-size:15px;line-height:20px;color:var(--label-2);text-align:center;max-width:28ch}
 .pause .btn{max-width:280px}
-#confirm{position:fixed;justify-content:flex-end;gap:var(--s2);padding:var(--s4) var(--s4) calc(var(--s4) + var(--safe-b))}
-.sheet{width:100%;max-width:528px;background:var(--surface);border-radius:var(--r-m);padding:var(--s4);text-align:center}
-.sheet p{max-width:none;margin-bottom:var(--s2)}
-.sheet .plain{display:block;width:100%;font-weight:600;border-top:.5px solid var(--separator);padding-top:var(--s2)}
-#confirm .btn{max-width:528px}
-
 .modal{
   position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;
   padding:calc(var(--s3) + var(--safe-t)) var(--margin) calc(var(--s4) + var(--safe-b));
@@ -225,15 +219,9 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
 .result-wrap .row{margin-top:var(--s5)}
 .result-wrap .caption{margin-top:var(--s3)}
 
-/* ---------- historial ---------- */
-#screen-history>*{flex-shrink:0}
-#btn-history-back{display:flex;align-items:center;gap:2px;margin-left:calc(-1 * var(--s2))}
-.hist-record{margin:var(--s2) 0 0}
-.hist-list{background:var(--surface);border-radius:var(--r-m);margin-top:var(--s4)}
-.hist-empty{margin:auto 0;text-align:center}
-.hist-empty p{color:var(--label-2);margin:0 0 var(--s5)}
-#btn-clear{align-self:center;margin-top:var(--s4)}
-
+#screen-result{padding-bottom:0}
+#screen-result>*{flex-shrink:0}
+#screen-result>.result-wrap{margin-bottom:var(--s4)}
 @media (max-height:660px){
   #screen-intro .large-title{font-size:28px;line-height:34px}
 }
@@ -243,6 +231,7 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
 }
 </style>
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="biblioteca.css">
 
 </head>
@@ -253,9 +242,6 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
   <section class="screen is-active" id="screen-intro" aria-label="Inicio">
     <div class="nav">
       <p class="subhead" id="greet">Hola</p>
-      <button class="exit" id="btn-history" aria-label="Mi historial">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
     </div>
 
     <div class="h-hero">
@@ -295,9 +281,11 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
   <!-- ============ RUN ============ -->
   <section class="screen" id="screen-run" aria-label="Sesión en curso">
     <div class="nav">
+      <button class="u-icon" id="btn-exit" aria-label="Salir de la sesión"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
       <p class="subhead" id="run-total">Fibonacci · 65 s</p>
-      <button class="exit" id="btn-exit" aria-label="Salir de la sesión">Salir</button>
+      <button class="u-icon" id="btn-hold" aria-label="Pausar"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     </div>
+    <p class="safe-now" id="run-safe">Sentado o acostado. Nunca manejando ni en el agua, tampoco en la ducha.</p>
 
     <div class="stage">
       <div class="phase" id="phase" aria-live="polite">Prepárate</div>
@@ -315,7 +303,7 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
 
     <div class="pause" id="pause">
       <h2 class="title2">En pausa</h2>
-      <p>La sesión se detuvo porque saliste de la pantalla. El reloj también.</p>
+      <p id="pause-why">La sesión se detuvo porque saliste de la pantalla. El reloj también.</p>
       <button class="btn btn-primary" id="btn-resume">Continuar</button>
       <button class="exit" id="btn-exit-3">Salir</button>
     </div>
@@ -343,37 +331,18 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
         <div><span>Nivel más alto</span><b id="res-top">13 s</b></div>
         <div><span>Tu récord</span><b id="res-record">13 s</b></div>
       </div>
+      <div id="res-week"></div>
+      <div class="u-group" id="res-install" style="margin-top:var(--s3)"><button class="u-row" id="btn-install"><span class="u-grow">Agregar a la pantalla de inicio</span><svg class="u-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="m1 1 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    </div>
+    <div class="t-dock" id="res-dock">
       <div class="row">
         <button class="btn btn-secondary" id="btn-repeat" style="flex:0 0 40%">Repetir</button>
         <button class="btn btn-primary" id="btn-share">Compartir tarjeta</button>
       </div>
-      <p class="caption">La tarjeta es una imagen vertical, lista para historias.</p>
+      <p class="caption" style="margin-top:var(--s2)">La tarjeta es una imagen vertical, lista para historias.</p>
     </div>
   </section>
 
-  <!-- ============ HISTORY ============ -->
-  <section class="screen" id="screen-history" aria-label="Historial">
-    <div class="nav">
-      <button class="plain" id="btn-history-back"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" aria-hidden="true"><path d="M10 2 2 10l8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Inicio</span></button>
-    </div>
-    <h1 class="large-title">Historial</h1>
-    <p class="title2 hist-record" id="hist-record"></p>
-    <p class="footnote">Vive en este teléfono. Si borras los datos del navegador, se pierde.</p>
-    <ul class="list hist-list" id="hist-list"></ul>
-    <div class="hist-empty" id="hist-empty">
-      <p>Todavía no hay sesiones.<br>Haz la primera y aquí queda tu nivel.</p>
-      <button class="btn btn-primary" id="btn-history-start">Empezar</button>
-    </div>
-    <div class="grow"></div>
-    <button class="plain danger" id="btn-clear">Borrar mi historial</button>
-    <div class="pause" id="confirm" role="alertdialog" aria-label="Borrar historial">
-      <div class="sheet">
-        <p>Se borran tus sesiones y tu récord de este teléfono. No se puede deshacer.</p>
-        <button class="plain danger" id="btn-clear-yes">Borrar historial</button>
-      </div>
-      <button class="btn btn-secondary" id="btn-clear-cancel">Cancelar</button>
-    </div>
-  </section>
 </div>
 
 <!-- ============ SHARE MODAL ============ -->
@@ -575,8 +544,7 @@ var el={
   resLevel:$('res-level'), resTitle:$('res-title'), resSub:$('res-sub'),
   resTime:$('res-time'), resTop:$('res-top'), resRecord:$('res-record'),
   waveResult:$('waveResult'), modal:$('modal'), cardImg:$('card-img'),
-  history:$('screen-history'), greet:$('greet'), homeLevel:$('home-level'), chips:$('chipsIntro'), histList:$('hist-list'), histEmpty:$('hist-empty'),
-  histRecord:$('hist-record'), btnHistory:$('btn-history'), btnClear:$('btn-clear'), confirm:$('confirm')
+  greet:$('greet'), homeLevel:$('home-level'), chips:$('chipsIntro')
 };
 var FONT='system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
 
@@ -604,8 +572,7 @@ function show(name){
 var X=window.FibExtras, A=window.FibAudio;
 if(A) A.controls(document.querySelector('#screen-run .run-foot'),true);
 if(X){
-  X.block(document.querySelector('#screen-result .result-wrap'));
-  X.block($('screen-history'),$('screen-history').querySelector('.grow'));
+  X.block(document.querySelector('#screen-result .result-wrap'),$('res-week').nextElementSibling);
 }
 
 /* ---------- estado ---------- */
@@ -652,6 +619,7 @@ function render(){
   }
 
   el.elapsed.textContent=Math.floor(t)+' / '+TOTAL+' s';
+  $('run-safe').classList.toggle('off',t>9);
   if(A){
     var queda=seg.start+seg.dur-t;
     if(s.phase==='prep') A.cue('prep',{kind:'prep',dur:queda,total:seg.dur,say:'Prepárate',tick:true});
@@ -687,8 +655,10 @@ function startSession(){
 function pauseSession(){
   if(!S.running||S.paused||S.finished) return;
   S.paused=true; el.pause.classList.add('show');
+  $('pause-why').textContent='La sesión se detuvo porque saliste de la pantalla. El reloj también.';
   if(A) A.stop();
 }
+function holdSession(){ pauseSession(); $('pause-why').textContent='Respira normal. Sigue cuando quieras.'; }
 function resumeSession(){
   if(!S.paused) return;
   S.paused=false; S.last=performance.now(); el.pause.classList.remove('show');
@@ -733,7 +703,10 @@ function endSession(){
   el.resTime.textContent=Math.floor(R.t)+' s';
   el.resTop.textContent=top+' s';
   el.resRecord.textContent=rec+' s';
-  show('result');
+  $('res-install').style.display=standalone()?'none':'';
+  show('result'); el.result.scrollTop=0;
+  var ui=window.FibUI;
+  $('res-week').innerHTML=ui?ui.weekHead()+'<div class="u-group u-pad">'+ui.weekHtml()+'</div>':'';
   requestAnimationFrame(drawResult);
 }
 
@@ -786,7 +759,7 @@ function saveSessions(a){
   try{ localStorage.setItem('fib.sessions',JSON.stringify(a.slice(0,MAX_SESSIONS))); }catch(e){}
 }
 
-/* ---------- inicio e historial ---------- */
+/* ---------- inicio ---------- */
 function recordLevel(){ return LEVELS.indexOf(loadRecord())+1; }
 function greeting(h){ return h<5?'Buenas noches':h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'; }
 function paintHome(){
@@ -796,37 +769,10 @@ function paintHome(){
   Array.prototype.forEach.call(el.chips.children,function(c,i){ c.classList.toggle('on',i<n); });
 }
 function goHome(){
+  if(location.hash) try{ history.replaceState(history.state,'',location.pathname+location.search); }catch(e){}
   paintHome();
   show('intro');
 }
-function openHistory(){
-  var a=loadSessions(), n=recordLevel();
-  el.histRecord.textContent=n?'Récord: nivel '+n:'Sin récord todavía';
-  el.histList.textContent='';
-  a.forEach(function(x){
-    var when=new Date(x.fecha);
-    var li=document.createElement('li');
-    var left=document.createElement('span');
-    left.textContent=when.toLocaleDateString('es-CO',{day:'numeric',month:'short'})+' · '+when.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
-    var right=document.createElement('div');
-    var lvl=document.createElement('b'); lvl.textContent='Nivel '+x.nivel;
-    var how=document.createElement('small'); how.textContent=x.guiado>x.nivel?'Cómodo · guiado hasta '+x.guiado:(x.completa?'Escalera completa':'Incompleta');
-    right.appendChild(lvl); right.appendChild(how);
-    li.appendChild(left); li.appendChild(right);
-    el.histList.appendChild(li);
-  });
-  el.histList.style.display=a.length?'':'none';
-  el.histEmpty.style.display=a.length?'none':'';
-  el.btnClear.style.display=(a.length||n)?'':'none';
-  el.confirm.classList.remove('show');
-  show('history');
-}
-function clearHistory(){
-  try{ localStorage.removeItem('fib.sessions'); localStorage.removeItem('fib.record'); }catch(e){}
-  if(window.FibExtras) window.FibExtras.forget();
-  openHistory();
-}
-
 /* ---------- pantalla encendida durante la sesión (si el navegador deja) ---------- */
 var wake=null;
 function wakeOn(){
@@ -1022,14 +968,10 @@ $('btn-start').addEventListener('click',startSession);
 $('btn-exit').addEventListener('click',endSession);
 $('btn-exit-2').addEventListener('click',endSession);
 $('btn-exit-3').addEventListener('click',endSession);
-$('btn-history').addEventListener('click',openHistory);
 $('btn-done').addEventListener('click',goHome);
-$('btn-history-back').addEventListener('click',goHome);
-$('btn-history-start').addEventListener('click',startSession);
-$('btn-clear').addEventListener('click',function(){ el.confirm.classList.add('show'); });
-$('btn-clear-cancel').addEventListener('click',function(){ el.confirm.classList.remove('show'); });
-$('btn-clear-yes').addEventListener('click',clearHistory);
 $('btn-resume').addEventListener('click',resumeSession);
+$('btn-hold').addEventListener('click',holdSession);
+$('btn-install').addEventListener('click',function(){ if(window.FibUI) window.FibUI.install(); });
 $('btn-repeat').addEventListener('click',function(){ cardData=null; startSession(); });
 $('btn-share').addEventListener('click',openCard);
 $('btn-close-modal').addEventListener('click',closeCard);
@@ -1041,7 +983,7 @@ document.addEventListener('visibilitychange',function(){
 });
 window.addEventListener('appinstalled',trackInstall);
 window.addEventListener('blur',pauseSession);
-window.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closeCard(); el.confirm.classList.remove('show'); } });
+window.addEventListener('keydown',function(e){ if(e.key==='Escape') closeCard(); });
 
 var rt=0;
 window.addEventListener('resize',function(){
@@ -1095,5 +1037,6 @@ window.__fib={
 <script src="tecnicas.js"></script>
 <script src="biblioteca.js"></script>
 <script src="home.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

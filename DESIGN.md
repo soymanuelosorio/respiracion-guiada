@@ -47,15 +47,18 @@ Nada baja de 11 px. Los números grandes van delgados porque a ese tamaño se le
 
 - Cambios de pantalla: 0,45 s con `cubic-bezier(.32,.72,0,1)`, que frena suave.
 - En el inicio, un punto recorre la onda cada 14 s. Con «reducir movimiento» activado, queda quieta.
-- La animación de la sesión (onda, punto, conteo) no cambia con este sistema.
+- La animación de la sesión de Fibonacci (onda, punto, conteo) no cambia con este sistema.
+- Todas las sesiones usan la misma línea con el punto. En las rápidas, retenciones y descansos la línea corre y el punto queda al centro.
 
 ## Piezas
 
 - **Botón principal** (`.btn-primary`), **secundario** (`.btn-secondary`), **translúcido** (`.exit`), **de texto** (`.plain`).
-- **Barra superior** (`.nav`): acción a la derecha, volver a la izquierda.
+- **Barra superior** (`.nav`): volver a la izquierda. En sesión, cerrar (X) a la izquierda y pausar a la derecha.
+- **Pestañas** (`#tabs`): Hoy, Respiraciones y Progreso. Solo en esas tres pantallas.
+- **Botones fijos abajo** (`.t-dock`): la acción de la ficha y del resultado, siempre a la vista.
 - **Tarjeta de práctica** (`.practice`): onda, niveles y «Empezar». Si algún día hay más técnicas, cada una es una tarjeta igual.
-- **Lista agrupada** (`.list`): datos del resultado e historial.
-- **Hoja de confirmación** (`#confirm`): lo destructivo se confirma abajo, con «Cancelar» grande.
+- **Lista agrupada** (`.list`, `.u-group` con `.u-row`): datos, respiraciones y sesiones. Cada respiración muestra su ritmo dibujado.
+- **Hoja** (`#sheet`): estudios, instalar y confirmaciones. Lo destructivo se confirma ahí, con «Cancelar» grande.
 
 ## Fuentes
 
@@ -98,3 +101,26 @@ Los ocho impulsos son de [Yu-kai Chou](https://yukaichou.com/gamification-exampl
 | Sin revisar | Celular real, lector de pantalla y texto al 200 %. |
 
 Para volver atrás: revertir el commit del inicio.
+
+## Estructura (1 de enero de 2027)
+
+Aplicación del rediseño completo, con la misma skill `interface-quality`.
+
+- **Primera vez:** bienvenida con un solo paso, probar Fibonacci o elegir cómo estás. No vuelve a salir.
+- **Hoy:** el inicio descrito arriba.
+- **Momento:** una respiración recomendada (nunca una que pida aviso), con «Empezar», y las demás debajo.
+- **Respiraciones:** buscar, filtrar y la lista con el ritmo de cada una.
+- **Ficha:** ritmo, cómo se hace, cuidados y, en una hoja, qué dicen los estudios.
+- **Sesión:** la línea, una frase de cómo hacerlo, el dibujo de la cara o el cuerpo y el aviso de seguridad los primeros segundos.
+- **Progreso:** semana, récord de Fibonacci, todas las sesiones y ajustes.
+
+Los avisos no cambiaron: el aviso antes de cada rápida o de apnea, los cuidados de cada ficha y la regla 12 del PRD. Además, cada sesión la repite al empezar.
+
+| Qué | Resultado |
+|---|---|
+| Anchos 320, 390, 768 y 1440 | Sin desplazamiento horizontal. Toques de al menos 44 px. |
+| Recorridos | Bienvenida, momento, ficha, sesión, pausa, fin, buscar, filtrar, aviso, rápida, Fibonacci, resultado, tarjeta, progreso, borrar y enlaces directos: sin errores. |
+| Actualización | Con la copia anterior guardada, la primera visita ya muestra la nueva y conserva los datos. Abre sin conexión. |
+| Sin revisar | Celular real (sonido, vibración, instalar, calendario, compartir), lector de pantalla y texto al 200 %. |
+
+Para volver atrás: revertir el commit de la estructura.
