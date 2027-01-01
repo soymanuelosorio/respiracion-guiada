@@ -479,36 +479,42 @@ function drawWave(cv,tNow,opts){
 function drawCounts(ctx,w,baseY,X,Y,tNow){
   var cur=segIndexAt(tNow), i, k, sg, t, on, now;
   ctx.shadowBlur=0;
+  function dot(x,y,r,fill,ring,lw){
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=fill; ctx.fill();
+    if(ring){ ctx.lineWidth=lw; ctx.strokeStyle=ring; ctx.stroke(); }
+  }
   for(i=1;i<segs.length;i++){                 /* el tramo 0 es «Prepárate»: sin conteo */
     sg=segs[i]; now=i===cur;
     for(k=1;k<=sg.dur;k++){
       t=sg.start+k; on=t<=tNow+1e-6;
-      ctx.beginPath();
-      ctx.arc(X(t),Y(t),now?(on?2.8:2.3):(on?2.1:1.7),0,Math.PI*2);
-      ctx.fillStyle=on?'#eef7ff':(now?'rgba(190,204,238,.85)':'rgba(170,185,220,.5)');
-      ctx.fill();
+      /* el tramo que estás respirando: puntos grandes con aro; los demás, más pequeños */
+      if(now) dot(X(t),Y(t),4.2,on?'#ffffff':'#1b2136',on?(sg.phase==='inhale'?'#7ee0ff':'#b79bff'):'#dfe6ff',2);
+      else dot(X(t),Y(t),2.7,on?'#ffffff':'#8f9bc0',null,0);
     }
   }
   if(cur<1) return;
 
   /* números 1..n: a la izquierda al inhalar, a la derecha al exhalar */
   sg=segs[cur];
-  var left=sg.phase==='inhale', list=[], GAP=11;
+  var left=sg.phase==='inhale', list=[];
+  var GAP=Math.max(11,Math.min(16,Math.floor((baseY-14)/sg.dur)));
+  var size=Math.min(15,GAP);
   for(k=1;k<=sg.dur;k++){ t=sg.start+k; list.push({k:k,x:X(t),y:Y(t),on:t<=tNow+1e-6}); }
   list.sort(function(a,b){ return a.y-b.y; });
   /* donde la curva es plana los números se montarían: se separan en vertical */
-  for(i=0;i<list.length;i++) list[i].y=Math.max(list[i].y,i?list[i-1].y+GAP:7);
-  for(i=list.length-1;i>=0;i--) list[i].y=Math.min(list[i].y,i<list.length-1?list[i+1].y-GAP:baseY-3);
+  for(i=0;i<list.length;i++) list[i].y=Math.max(list[i].y,i?list[i-1].y+GAP:9);
+  for(i=list.length-1;i>=0;i--) list[i].y=Math.min(list[i].y,i<list.length-1?list[i+1].y-GAP:baseY-4);
 
-  ctx.font='600 11px "InterVar",system-ui,sans-serif';
+  ctx.font='700 '+size+'px "InterVar",system-ui,sans-serif';
   ctx.textBaseline='middle'; ctx.textAlign='left';
-  ctx.lineJoin='round'; ctx.lineWidth=3; ctx.strokeStyle='rgba(5,6,11,.9)';
+  ctx.lineJoin='round'; ctx.lineWidth=4; ctx.strokeStyle='#05060b';
   for(i=0;i<list.length;i++){
     var it=list[i], txt=String(it.k), tw=ctx.measureText(txt).width;
     var tx=left?it.x-12-tw:it.x+12;
     tx=Math.max(1,Math.min(w-1-tw,tx));
     ctx.strokeText(txt,tx,it.y);
-    ctx.fillStyle=it.on?'#ffffff':'rgba(185,198,230,.62)';
+    ctx.fillStyle=it.on?'#ffffff':'#c3cdf0';
     ctx.fillText(txt,tx,it.y);
   }
 }

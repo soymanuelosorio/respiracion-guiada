@@ -1,6 +1,6 @@
 /* Guarda la app en el teléfono para que abra sin conexión.
-   Responde desde la copia guardada y la actualiza en segundo plano. Sube VERSION cada vez que publiques un cambio de la app. */
-var VERSION = 'fib-v2';
+   Pide primero la versión publicada y usa la copia guardada si no hay red. Sube VERSION cada vez que publiques un cambio de la app. */
+var VERSION = 'fib-v3';
 var SHELL = ['./', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', function (e) {
@@ -14,6 +14,8 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+/* Con conexión manda la versión publicada; la copia guardada entra si la red falla o tarda. */
+var WAIT_MS = 2000;
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
@@ -24,8 +26,13 @@ self.addEventListener('fetch', function (e) {
         if (res.ok && !res.redirected) cache.put(key, res.clone());
         return res;
       });
-      if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
-      return net;
+      if (!hit) return net;
+      e.waitUntil(net.catch(function () {}));
+      return new Promise(function (resolve) {
+        var timer = setTimeout(function () { resolve(hit); }, WAIT_MS);
+        net.then(function (res) { clearTimeout(timer); resolve(res.ok ? res : hit); },
+          function () { clearTimeout(timer); resolve(hit); });
+      });
     });
   }));
 });
