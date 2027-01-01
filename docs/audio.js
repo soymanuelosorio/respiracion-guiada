@@ -19,6 +19,19 @@ var direct=0, last='', turn=0;
 var probe=null;
 var pending=null, fading=null;
 var bus=null, notes=[], next=null, preview=null, running=false, step=0;
+/* ---------- mezcla: la voz manda; el aire y la música le hacen sitio ---------- */
+var airBus=null, toneBus=null;
+function withVoice(){ return voiceOn && (on||forced); }
+function airLevel(){ return withVoice()?.22:.5; }    /* el soplo es ruido: fuerte, tapa las palabras */
+function toneLevel(){ return withVoice()?.5:.8; }    /* retener, campanas y zumbido */
+function musicLevel(){ return mvol*(on&&voiceOn?.6:1); }
+function mix(){
+  if(airBus) airBus.gain.value=airLevel();
+  if(toneBus) toneBus.gain.value=toneLevel();
+  if(bus&&running) bus.gain.value=musicLevel();
+}
+function airOut(){ if(!airBus){ airBus=ctx.createGain(); airBus.gain.value=airLevel(); airBus.connect(master); if(probe) probe('aire',airBus); } return airBus; }
+function toneOut(){ if(!toneBus){ toneBus=ctx.createGain(); toneBus.gain.value=toneLevel(); toneBus.connect(master); } return toneBus; }
 
 /* En iPhone, «playback» hace que suene aunque el teléfono esté en silencio. Otros navegadores lo ignoran. */
 function session(kind){ try{ if(navigator.audioSession) navigator.audioSession.type=kind; }catch(e){} }
@@ -71,10 +84,10 @@ var SWELL=[[0,0],[.08,.7],[.8,1],[.94,.85],[1,0]];   /* inhalar: crece */
 var RELEASE=[[0,0],[.06,1],[.75,.85],[.94,.6],[1,0]]; /* exhalar: baja apenas */
 var PUFF=[[0,0],[.18,1],[1,0]];
 
-function connect(source,filter,g,pan){
+function connect(source,filter,g,pan,out){
   if(filter){ source.connect(filter); filter.connect(g); } else source.connect(g);
-  if(pan && ctx.createStereoPanner){ var p=ctx.createStereoPanner(); p.pan.value=pan; g.connect(p); p.connect(master); }
-  else g.connect(master);
+  if(pan && ctx.createStereoPanner){ var p=ctx.createStereoPanner(); p.pan.value=pan; g.connect(p); p.connect(out); }
+  else g.connect(out);
 }
 function keep(source,g){ var item={s:source,g:g}; live.push(item); source.onended=function(){ var i=live.indexOf(item); if(i>=0) live.splice(i,1); }; }
 
@@ -88,7 +101,7 @@ function breath(o){
   filter.frequency.setValueAtTime(o.f0+(o.f1-o.f0)*f,t);
   filter.frequency.linearRampToValueAtTime(o.f1,t+d);
   shape(g.gain,t,d,o.shape,o.peak,f);
-  connect(src,filter,g,o.pan);
+  connect(src,filter,g,o.pan,airOut());
   src.start(t,Math.random()*3); src.stop(t+d+.05); keep(src,g);
 }
 /* nota suave (retención y campanas) */
@@ -98,7 +111,7 @@ function tone(o){
   var osc=ctx.createOscillator(), g=ctx.createGain();
   osc.type=o.type||'sine'; osc.frequency.setValueAtTime(o.f,t);
   shape(g.gain,t,d,o.shape,o.peak,0);
-  connect(osc,null,g);
+  connect(osc,null,g,0,toneOut());
   osc.start(t); osc.stop(t+d+.05); keep(osc,g);
 }
 var STRIKE=[[0,0],[.02,1],[.25,.4],[1,0]];
@@ -117,7 +130,7 @@ function hum(d,done){
   filter.type='lowpass'; filter.frequency.value=700; filter.Q.value=.7;
   shape(g.gain,t,d,[[0,0],[.1,1],[.8,.8],[1,0]],.13,done);
   lfo.frequency.value=26; depth.gain.value=.025; lfo.connect(depth); depth.connect(g.gain);
-  connect(osc,filter,g);
+  connect(osc,filter,g,0,toneOut());
   osc.start(t); osc.stop(t+d+.05); lfo.start(t); lfo.stop(t+d+.05); keep(osc,g); keep(lfo,depth);
 }
 
@@ -224,7 +237,7 @@ function startMusic(){
   session('playback'); if(!audio()) return;
   if(!bus){ bus=ctx.createGain(); bus.connect(ctx.destination); if(probe) probe('musica',bus); }
   if(bus.gain.cancelScheduledValues) bus.gain.cancelScheduledValues(ctx.currentTime);
-  bus.gain.value=mvol;
+  bus.gain.value=musicLevel();
   step=0; playMusic();
 }
 /* la música baja durante medio minuto en vez de cortarse */
@@ -233,7 +246,7 @@ function fadeMusic(){
   if(!next) startMusic();
   if(!ctx||!bus) return;
   var t=ctx.currentTime;
-  bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(mvol,t); bus.gain.linearRampToValueAtTime(.0001,t+30);
+  bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(musicLevel(),t); bus.gain.linearRampToValueAtTime(.0001,t+30);
   fading=setTimeout(stopMusic,30500);
 }
 
@@ -353,7 +366,7 @@ function cue(key,spec,bridged){
 function fresh(){
   if(!ctx) return;
   silence(); stopMusic();
-  var old=ctx; ctx=null; master=null; air=null; bus=null; voiceBus=null; talking=null;
+  var old=ctx; ctx=null; master=null; air=null; bus=null; voiceBus=null; airBus=null; toneBus=null; talking=null;
   try{ if(old.close) old.close().catch(nothing); }catch(e){}
 }
 var seen=0, stuck=0, rescue=null, born=0;
@@ -413,7 +426,7 @@ document.addEventListener('click',function(){ if((active()||music) && ctx && ctx
 /* ---------- «Escuchar las señales» ---------- */
 function clearDemo(){ demos.splice(0).forEach(clearTimeout); forced=false; }
 function demo(list){
-  stop(); forced=true; session('playback'); audio();
+  stop(); forced=true; session('playback'); audio(); mix();
   var at=0;
   list.forEach(function(s,i){
     var run=function(){
@@ -452,16 +465,17 @@ function settings(){ return {sound:on,voice:voiceOn,guide:vol,music:music,musicV
 function onChange(fn){ if(typeof fn==='function') listeners.push(fn); }
 function setSound(value){
   on=value; set('fib.tone',on?'1':'0'); paintButtons();
+  mix();
   quiet(); /* al activarlo a mitad de sesión, la fase actual suena en el acto */
   if(on){ session('playback'); audio(); if(voiceOn) loadVoice(); bell(528); say('Sonido activado'); }
   else session('auto');
 }
 function setVoice(value){
-  voiceOn=value; set('fib.voz',voiceOn?'1':'0'); paintButtons();
+  voiceOn=value; set('fib.voz',voiceOn?'1':'0'); mix(); paintButtons();
   if(voiceOn){ loadVoice(); say('Voz activada'); } else hush();
 }
 function setGuide(v){ vol=v>=.1&&v<=1?v:.7; set('fib.vol',String(vol)); if(master) master.gain.value=vol; }
-function setMusicVolume(v){ mvol=v>=.1&&v<=1?v:.25; set('fib.musica.vol',String(mvol)); if(bus) bus.gain.value=mvol; }
+function setMusicVolume(v){ mvol=v>=.1&&v<=1?v:.25; set('fib.musica.vol',String(mvol)); if(bus) bus.gain.value=musicLevel(); }
 function setEnding(value){ gentle=value?'1':'0'; set('fib.final',gentle); paintButtons(); }
 /* llamar dentro del toque: iPhone solo deja sonar así */
 function change(p){
@@ -542,7 +556,7 @@ function meter(){
     second++;
     var word=(document.querySelector('.screen.is-active .phase, .screen.is-active #play-word')||{}).textContent||'-';
     var show=function(k){ return peaks[k]?peaks[k][0]+'-'+peaks[k][1]:'x'; };
-    add(second+'s guia '+show('guia')+' musica '+show('musica')+' '+(ctx?ctx.state+' t='+ctx.currentTime.toFixed(0):'sin-ctx')+(window.speechSynthesis&&window.speechSynthesis.speaking?' voz':'')+' '+word);
+    add(second+'s guia '+show('guia')+' aire '+show('aire')+' voz '+show('voz')+' musica '+show('musica')+' '+(ctx?ctx.state+' t='+ctx.currentTime.toFixed(0):'sin-ctx')+(window.speechSynthesis&&window.speechSynthesis.speaking?' voz':'')+' '+word);
     peaks={};
   },100);
   work(add,box);
