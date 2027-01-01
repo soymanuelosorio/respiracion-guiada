@@ -16,7 +16,7 @@ El detalle de la semana 1 está marcado en la sección 10 del [PRD.md](PRD.md). 
 
 ## Qué hace la app
 
-- Pantalla de inicio con saludo, la onda en movimiento, tu nivel récord, «Empezar» y acceso al historial.
+- Inicio con un orbe que respira, «Respirar ahora», los 7 momentos, Fibonacci, tu práctica (semana y mapa de suaves), un descubrimiento del día y compartir. Detalle en DESIGN.md.
 - Sesión de 65 segundos (1 de «Prepárate» más 1, 2, 3, 5, 8 y 13 s inhalando y exhalando), con la onda y el punto del prototipo.
 - Si sales a la mitad, cuenta el último nivel completo. Antes del nivel 1 vuelve al inicio sin guardar nada.
 - Historial de 20 sesiones y récord, guardados en el teléfono, con borrado que pide confirmación.
@@ -32,6 +32,7 @@ El detalle de la semana 1 está marcado en la sección 10 del [PRD.md](PRD.md). 
 docs/                       El sitio que se publica (no necesita compilar)
   index.html                La app completa
   config.js                 Token de la medición (vacío = no envía nada)
+  home.js, home.css         Pantalla de inicio
   tecnicas.js               Biblioteca: textos, ritmos y momentos
   biblioteca.js             Biblioteca: pantallas, animaciones y sesiones
   biblioteca.css

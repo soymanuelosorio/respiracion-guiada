@@ -61,3 +61,40 @@ Nada baja de 11 px. Los números grandes van delgados porque a ese tamaño se le
 
 - https://developer.apple.com/design/human-interface-guidelines/typography
 - https://developer.apple.com/design/human-interface-guidelines/color
+
+## Inicio (1 de enero de 2027)
+
+Guiado por la skill `interface-quality` v1.2.0 (contrato en este archivo, capturas antes y después, revisión por anchos). El enfoque principal son los principios de [Layout de Apple](https://developer.apple.com/design/human-interface-guidelines/layout): lo más importante arriba, alineación, grupos claros y revelar por pasos. Se conservan la marca, los colores y la letra de arriba. No se usan logos ni recursos de Apple.
+
+- **Tarea:** abrir y estar respirando. **Señal de éxito:** una sesión empezada desde el inicio. **Acción principal:** «Respirar ahora» (siempre una lenta y sin retenciones).
+- **Si algo falla:** sin almacenamiento, el inicio funciona sin progreso; sin conexión, abre la copia guardada.
+- **Ancla visual:** el orbe (4 s entra, 6 s sale). Es lo único que se mueve; con «reducir movimiento» queda quieto.
+- **Orden:** orbe y «Respirar ahora», «¿Cómo estás?» con los 7 momentos, Fibonacci, tu práctica, descubre, compartir y avisos.
+- **Estilos y lógica:** `docs/home.css` y `docs/home.js`, con las variables de `index.html`.
+
+### Octalysis en el inicio
+
+Los ocho impulsos son de [Yu-kai Chou](https://yukaichou.com/gamification-examples/octalysis-gamification-framework/).
+
+| Impulso | Mecánica |
+|---|---|
+| 1. Significado | «Respira un momento»: un rato para ti, no una marca que superar. |
+| 2. Logro | Los días de la semana que respiraste y las semanas seguidas. |
+| 3. Creatividad y respuesta | Eliges cómo estás y cada momento muestra su ritmo. |
+| 4. Propiedad | «Tu mapa» de las 12 suaves, que se va llenando, y «Lo último que respiraste». |
+| 5. Social | «Respira con alguien»: envía el enlace. No hay cuentas ni cifras de otros. |
+| 7. Curiosidad | «Descubre hoy»: una suave que aún no has probado. |
+
+**Fuera a propósito:** 6 (escasez) y 8 (miedo a perder), y cualquier premio por aguantar más, respirar más rápido o subir de nivel, porque puede marear o hacer desmayar. El mapa solo cuenta las suaves y se marca al empezar, para no empujar a terminar.
+
+### Revisión
+
+| Qué | Resultado |
+|---|---|
+| Anchos 320, 390, 768 y 1440 | Sin desplazamiento horizontal ni controles cortados. Toques de al menos 44 px de alto. |
+| Recorridos | Momento, «Respirar ahora», salir, terminar, mapa, Fibonacci, compartir (copia el enlace), borrar historial y dato dañado: sin errores. |
+| Teclado y movimiento reducido | El foco empieza en «Respirar ahora»; el orbe queda quieto. |
+| Peso (servidor local, sin comprimir) | 171 KB y 6 pedidos antes; 185 KB y 8 después. |
+| Sin revisar | Celular real, lector de pantalla y texto al 200 %. |
+
+Para volver atrás: revertir el commit del inicio.

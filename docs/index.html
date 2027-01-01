@@ -128,32 +128,6 @@ button:focus-visible{outline:2px solid var(--inhale);outline-offset:3px}
 
 .group.list{padding-top:0;padding-bottom:0}
 
-/* ---------- inicio ---------- */
-#screen-intro>*{flex-shrink:0}
-#btn-history{padding:0;display:flex;align-items:center;justify-content:center;width:var(--hit)}
-#screen-intro .large-title{margin-top:var(--s1)}
-.lede{margin:var(--s2) 0 0;color:var(--label-2);max-width:34ch}
-.practice{
-  flex:1 0 auto;display:flex;flex-direction:column;margin-top:var(--s4);padding:var(--s4);
-  background:var(--surface);border-radius:24px;
-}
-.hero{flex:1 0 96px;display:flex;align-items:center;min-height:96px;margin-bottom:var(--s2)}
-#waveIntro{display:block;width:100%;height:100%;max-height:200px;min-height:96px}
-.levels-head{display:block;font-weight:600;margin:0 0 var(--s3)}
-.chips{display:flex;gap:6px}
-.chips span{
-  flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--hit);
-  border-radius:var(--r-s);background:var(--surface-2);color:var(--label-2);font-variant-numeric:tabular-nums;
-}
-.chips b{font-size:17px;line-height:20px;font-weight:600}
-.chips i{font-style:normal;font-size:11px;line-height:13px;opacity:.75}
-.chips span.on{background:rgba(126,200,255,.17);color:#c9ecff;box-shadow:inset 0 0 0 1px rgba(150,205,255,.42)}
-#screen-intro .btn{margin-top:var(--s4)}
-#screen-intro>.practice{flex:1 0 auto}
-.warning{margin-top:var(--s3);text-align:center}
-.warning b{color:#ffb3bd;font-weight:600}
-#privacy-line{margin-top:var(--s3)}
-
 /* ---------- sesión (la onda y el punto no cambian) ---------- */
 #screen-run{padding-left:14px;padding-right:14px}
 .stage{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0}
@@ -252,20 +226,20 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
 
 @media (max-height:660px){
   #screen-intro .large-title{font-size:28px;line-height:34px}
-  .lede{font-size:15px;line-height:20px}
 }
 @media (prefers-reduced-motion:reduce){
   .screen,.safety,.pause,.modal,.btn{transition-duration:.01ms}
   .count{text-shadow:none}
 }
 </style>
+<link rel="stylesheet" href="home.css">
 <link rel="stylesheet" href="biblioteca.css">
 
 </head>
 <body>
 <div id="app">
 
-  <!-- ============ INICIO ============ -->
+  <!-- ============ INICIO ============ (estilos en home.css, lógica en home.js) -->
   <section class="screen is-active" id="screen-intro" aria-label="Inicio">
     <div class="nav">
       <p class="subhead" id="greet">Hola</p>
@@ -273,16 +247,36 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
-    <h1 class="large-title">Respiración<br>Fibonacci</h1>
-    <p class="lede">Cada respiración dura más que la anterior: 1, 2, 3, 5, 8 y 13 segundos al inhalar y lo mismo al exhalar.</p>
 
-    <!-- Cada práctica es una tarjeta completa: si algún día hay más, se apilan aquí -->
-    <div class="practice">
-      <div class="hero"><canvas id="waveIntro" aria-hidden="true"></canvas></div>
-      <span class="levels-head" id="home-level">¿Hasta qué nivel llegas?</span>
-      <div class="chips" id="chipsIntro" aria-hidden="true"></div>
-      <button class="btn btn-primary" id="btn-start">Empezar</button>
+    <div class="h-hero">
+      <div class="h-orb" aria-hidden="true"><i></i><i></i><i></i><span class="h-in">Inhala</span><span class="h-ex">Exhala</span></div>
+      <h1 class="large-title">Respira un momento</h1>
+      <p class="h-sub">Un rato para ti, cuando lo necesites.</p>
+      <button class="btn btn-primary" id="h-now">Respirar ahora</button>
+      <p class="footnote h-now-note" id="h-now-note"></p>
     </div>
+
+    <h2 class="h-title">¿Cómo estás?</h2>
+    <div class="h-moments" id="h-moments"></div>
+    <button class="btn btn-secondary" id="h-all">Ver todas las respiraciones</button>
+
+    <h2 class="h-title">Fibonacci</h2>
+    <div class="practice">
+      <p class="h-lead">La respiración que crece: 1, 2, 3, 5, 8 y 13 segundos al inhalar y al exhalar.</p>
+      <div class="hero"><canvas id="waveIntro" aria-hidden="true"></canvas></div>
+      <div class="chips" id="chipsIntro" aria-hidden="true"></div>
+      <p class="footnote h-record" id="home-level"></p>
+      <button class="btn btn-secondary" id="btn-start">Empezar · 65 s</button>
+    </div>
+
+    <div id="h-progress"></div>
+    <div id="h-discover"></div>
+
+    <button class="h-card h-share" id="h-share">
+      <span><b>Respira con alguien</b><small id="h-share-note">Envíale la app a quien le venga bien un momento.</small></span>
+      <svg width="20" height="22" viewBox="0 0 20 22" fill="none" aria-hidden="true"><path d="M10 14V2m0 0L5.5 6.5M10 2l4.500 4.500M5 10H2.500v10h15V10H15" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
     <p class="footnote warning"><b>Siéntate o acuéstate.</b> Nunca manejando ni en el agua, tampoco en la ducha. Con embarazo o problemas de corazón, pulmón o epilepsia, consulta antes. El nivel de 13 s puede marear: pulsa «Salir».</p>
     <p class="caption" id="privacy-line">Sin cuenta · Sin anuncios · Nada sale de tu teléfono</p>
     <p class="caption">Es una guía visual de respiración, no un tratamiento ni consejo médico.</p>
@@ -775,7 +769,7 @@ function greeting(h){ return h<5?'Buenas noches':h<12?'Buenos días':h<19?'Buena
 function paintHome(){
   var n=recordLevel();
   el.greet.textContent=greeting(new Date().getHours());
-  el.homeLevel.textContent=!n?'¿Hasta qué nivel llegas?':(n===LEVELS.length?'Completaste los seis niveles':'Tu récord es el nivel '+n);
+  el.homeLevel.textContent=!n?'Llega hasta donde respires cómodo.':'Tu nivel más alto: '+n+' de '+LEVELS.length+'.';
   Array.prototype.forEach.call(el.chips.children,function(c,i){ c.classList.toggle('on',i<n); });
 }
 function goHome(){
@@ -995,23 +989,10 @@ function shareCard(){
   downloadCard();
 }
 
-/* la onda del inicio: un punto la recorre despacio, sin contar nada */
-var HERO_LOOP=14000, hero={raf:0};
-function calm(){ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-function drawIntro(t){
-  var still=t===undefined;
-  drawWave($('waveIntro'),still?TOTAL:t,{compact:true,hero:!still,padX:12,top:16,bot:14});
-}
-function heroFrame(now){
-  drawIntro((now%HERO_LOOP)/HERO_LOOP*TOTAL);
-  hero.raf=requestAnimationFrame(heroFrame);
-}
-function startHero(){
-  stopHero();
-  if(calm()){ requestAnimationFrame(function(){ drawIntro(); }); return; }
-  hero.raf=requestAnimationFrame(heroFrame);
-}
-function stopHero(){ cancelAnimationFrame(hero.raf); }
+/* la onda de Fibonacci en el inicio: completa y quieta, para que solo se mueva el orbe */
+function drawIntro(){ drawWave($('waveIntro'),TOTAL,{compact:true,padX:4,top:6,bot:6}); }
+function startHero(){ requestAnimationFrame(drawIntro); }
+function stopHero(){}
 
 /* ---------- eventos ---------- */
 $('btn-start').addEventListener('click',startSession);
@@ -1045,7 +1026,7 @@ window.addEventListener('resize',function(){
   rt=setTimeout(function(){
     if(S.running) drawWave(el.wave,S.t/1000,{});
     if(el.result.classList.contains('is-active')) drawResult();
-    if(el.intro.classList.contains('is-active') && calm()) drawIntro();
+    if(el.intro.classList.contains('is-active')) drawIntro();
   },120);
 });
 
@@ -1090,5 +1071,6 @@ window.__fib={
 </script>
 <script src="tecnicas.js"></script>
 <script src="biblioteca.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

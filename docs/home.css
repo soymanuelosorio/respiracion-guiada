@@ -1,0 +1,81 @@
+/* Inicio. Usa las variables del sistema de diseño de index.html (ver DESIGN.md). */
+#screen-intro{gap:0;scrollbar-width:none}
+#screen-intro::-webkit-scrollbar{display:none}
+#screen-intro>*{flex-shrink:0}
+#btn-history{padding:0;display:flex;align-items:center;justify-content:center;width:var(--hit)}
+#btn-library{display:none} /* el inicio ya lleva a la biblioteca con «Ver todas las respiraciones» */
+
+.h-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:var(--s2)}
+.h-sub{margin:var(--s1) 0 0;color:var(--label-2)}
+#screen-intro .h-hero .btn{margin-top:var(--s4)}
+.h-now-note{margin-top:var(--s2)}
+
+/* el orbe: 4 s entra, 6 s sale */
+.h-orb{position:relative;width:11rem;height:11rem;margin-bottom:var(--s3);display:grid;place-items:center}
+.h-orb i{position:absolute;inset:0;border-radius:50%;background:linear-gradient(140deg,var(--inhale),var(--exhale));animation:h-breathe 10s cubic-bezier(.45,0,.55,1) infinite}
+.h-orb i:nth-child(1){opacity:.14}
+.h-orb i:nth-child(2){inset:12%;opacity:.24}
+.h-orb i:nth-child(3){inset:24%;opacity:.5}
+.h-orb span{position:relative;grid-area:1/1;font-weight:600;font-size:17px;color:var(--label);animation:h-in 10s linear infinite}
+.h-orb .h-ex{animation-name:h-ex;opacity:0}
+@keyframes h-breathe{0%{transform:scale(.66)}40%{transform:scale(1)}100%{transform:scale(.66)}}
+@keyframes h-in{0%,36%{opacity:1}42%,96%{opacity:0}100%{opacity:1}}
+@keyframes h-ex{0%,38%{opacity:0}44%,94%{opacity:1}100%{opacity:0}}
+
+.h-title{font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.02em;margin:var(--s6) 0 var(--s3)}
+.h-moments{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:var(--s2)}
+.h-moment{appearance:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;background:var(--surface);border-radius:var(--r-m);padding:var(--s3) var(--s4);min-height:6rem;display:flex;flex-direction:column;justify-content:space-between;gap:var(--s2);transition:transform .2s var(--ease),filter .2s ease}
+.h-moment:active,.h-card:active,.h-dot:active{transform:scale(.97);filter:brightness(1.25)}
+.h-moment svg{width:100%;height:1.25rem}
+.h-moment b{display:block;font-size:15px;line-height:20px;font-weight:600}
+.h-moment small{display:block;font-size:12px;line-height:16px;color:var(--label-2)}
+.h-moment.is-now{grid-column:1/-1;min-height:0;background:var(--surface-2)}
+.h-moment em{font-style:normal;font-size:12px;line-height:16px;font-weight:600;color:var(--inhale);display:block}
+#screen-intro #h-all{margin-top:var(--s3)}
+
+/* tarjeta de Fibonacci */
+.practice{display:flex;flex-direction:column;padding:var(--s4);background:var(--surface);border-radius:24px}
+.h-lead{margin:0;font-size:15px;line-height:20px;color:var(--label-2)}
+.hero{height:5rem;margin:var(--s3) 0}
+#waveIntro{display:block;width:100%;height:100%}
+.chips{display:flex;gap:var(--s1)}
+.chips span{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--hit);border-radius:var(--r-s);background:var(--surface-2);color:var(--label-2);font-variant-numeric:tabular-nums}
+.chips b{font-size:17px;line-height:20px;font-weight:600}
+.chips i{font-style:normal;font-size:11px;line-height:13px;opacity:.75}
+.chips span.on{background:rgba(126,200,255,.17);color:#c9ecff;box-shadow:inset 0 0 0 1px rgba(150,205,255,.42)}
+.h-record{margin-top:var(--s3)}
+#screen-intro .practice .btn{margin-top:var(--s3)}
+
+/* tarjetas de progreso, descubrimiento y compartir */
+.h-box{background:var(--surface);border-radius:var(--r-m);padding:var(--s4)}
+.h-week{display:flex;justify-content:space-between;gap:var(--s1)}
+.h-week span{display:flex;flex-direction:column;align-items:center;gap:var(--s1);font-size:12px;color:var(--label-3);font-weight:600}
+.h-week i{width:2rem;height:2rem;border-radius:50%;box-shadow:inset 0 0 0 2px var(--surface-2)}
+.h-week .is-today i{box-shadow:inset 0 0 0 2px var(--label)}
+.h-week .is-on i{background:linear-gradient(140deg,var(--inhale),var(--exhale));box-shadow:none}
+.h-map{display:grid;grid-template-columns:repeat(6,1fr);margin-top:var(--s2)}
+.h-dot{appearance:none;border:0;background:none;padding:0;min-height:var(--hit);cursor:pointer;display:grid;place-items:center;border-radius:var(--r-s)}
+.h-dot i{width:1.125rem;height:1.125rem;border-radius:50%;box-shadow:inset 0 0 0 2px var(--label-3)}
+.h-dot.is-on i{background:linear-gradient(140deg,var(--inhale),var(--exhale));box-shadow:0 0 12px rgba(126,200,255,.55)}
+.h-sep{height:1px;background:var(--separator);margin:var(--s4) 0}
+.h-row{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}
+.h-row b{font-size:15px}
+.h-card{appearance:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);background:var(--surface);border-radius:var(--r-m);padding:var(--s4);min-height:var(--hit);margin-top:var(--s3);transition:transform .2s var(--ease),filter .2s ease}
+.h-card b{display:block}
+.h-card small{display:block;font-size:13px;line-height:18px;color:var(--label-2)}
+.h-card em{display:block;font-style:normal;font-size:12px;line-height:16px;font-weight:600;color:var(--exhale)}
+.h-card svg{flex:0 0 auto;color:var(--inhale)}
+.h-share{margin-top:var(--s6)}
+.h-moment:focus-visible,.h-card:focus-visible,.h-dot:focus-visible{outline:2px solid var(--inhale);outline-offset:2px}
+.warning{margin-top:var(--s5);text-align:center}
+.warning b{color:#ffb3bd;font-weight:600}
+#privacy-line{margin-top:var(--s3)}
+
+@media (min-width:480px){ .h-moments{grid-template-columns:1fr 1fr} }
+@media (max-height:700px){ .h-orb{width:8rem;height:8rem} }
+@media (prefers-reduced-motion:reduce){
+  .h-orb i,.h-orb span{animation:none}
+  .h-orb i{transform:scale(.86)}
+  .h-orb .h-in{display:none}
+  .h-orb .h-ex{display:none}
+}

@@ -108,6 +108,8 @@ Cinco pantallas, una sola ruta. No hay menú, no hay navegación lateral, no hay
 
 ### 4.1 Inicio
 
+**Cambiado el 1 de enero de 2027** por pedido de Manuel: el inicio presenta una app de respiración (todas las respiraciones por momento, con Fibonacci dentro) y usa mecánicas de Octalysis. Manda la sección «Inicio» de [DESIGN.md](DESIGN.md); lo que sigue describe la v1.
+
 **Qué se ve:** el nombre del producto, una línea que explica la escalera (1, 2, 3, 5, 8 y 13), una tarjeta con la onda completa dibujada en pequeño y los seis chips de los niveles, el aviso de mareo, y un botón grande de «Empezar». Al pie: «Sin cuenta · Sin anuncios · Nada sale de tu teléfono» y la línea de que es una guía visual, no un tratamiento.
 
 **Qué se toca:** «Empezar». Nada más. No hay ajustes de duración, ni de patrón, ni de sonido, porque no existen.
