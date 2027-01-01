@@ -35,17 +35,17 @@ function local(d){ return ''+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate()
 function reminder(url){
   var d=new Date(); d.setDate(d.getDate()+7); d.setMinutes(Math.floor(d.getMinutes()/15)*15,0,0);
   var stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
-  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//respiracion-guiada//ES','BEGIN:VEVENT',
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ondaliento//ES','BEGIN:VEVENT',
     'UID:respirar-'+Date.now()+'@respiracion-guiada','DTSTAMP:'+stamp,'DTSTART:'+local(d),'DURATION:PT5M',
-    'RRULE:FREQ=WEEKLY;COUNT=26','SUMMARY:Respirar un momento','DESCRIPTION:'+url,'URL:'+url,
-    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Respirar un momento','TRIGGER:PT0M','END:VALARM',
+    'RRULE:FREQ=WEEKLY;COUNT=26','SUMMARY:Respirar un momento con Ondaliento','DESCRIPTION:'+url,'URL:'+url,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Respirar un momento con Ondaliento','TRIGGER:PT0M','END:VALARM',
     'END:VEVENT','END:VCALENDAR',''].join('\r\n');
 }
 function addReminder(){
   var url=location.origin+location.pathname.replace(/index\.html$/,'');
   var blob=new Blob([reminder(url)],{type:'text/calendar'});
   var href=URL.createObjectURL(blob), a=document.createElement('a');
-  a.href=href; a.download='respirar.ics';
+  a.href=href; a.download='ondaliento.ics';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(href); },60000);
 }

@@ -1,4 +1,6 @@
-# respiracion-guiada
+# Ondaliento
+
+Repositorio `respiracion-guiada`.
 
 App web de respiración guiada: **Fibonacci en 65 segundos en la portada y una biblioteca de respiraciones por momento. Sin cuenta, sin backend y a costo cero**.
 

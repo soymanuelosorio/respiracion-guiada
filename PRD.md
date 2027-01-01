@@ -1,6 +1,7 @@
-# PRD — Respiración Fibonacci
+# PRD — Ondaliento
 
-- **Producto:** micro-app web de respiración guiada (`respiracion-guiada`)
+- **Producto:** Ondaliento, micro-app web de respiración guiada. El repositorio y el enlace siguen siendo `respiracion-guiada`
+- **Nombre y marca:** «Ondaliento» lo escogió Manuel el 1 de enero de 2027 (antes «Respiración Fibonacci»). «Fibonacci» es el nombre de la escalera de 65 segundos, no de la app. Detalle en la sección «Marca» de [DESIGN.md](DESIGN.md)
 - **Versión del documento:** 1.1 (1 de enero de 2027: Manuel pidió implementar todas las respiraciones; ver la sección 12)
 - **Fecha:** 1 de enero de 2027
 - **Para:** Manuel Alejandro Osorio
@@ -136,7 +137,7 @@ Si alguien propone meter cualquiera de la segunda lista en la v1, la respuesta e
 
 ### 4.4 Tarjeta para compartir
 
-**Qué se ve:** una imagen vertical de 1080 x 1920, pensada para historias: fondo oscuro con brillos, el nombre del producto, «NIVEL», el número enorme, «13 s por fase», la onda, la escalera completa y la fecha.
+**Qué se ve:** una imagen vertical de 1080 x 1920, pensada para historias: fondo oscuro con brillos, el símbolo y el nombre «ondaliento», «FIBONACCI», «NIVEL», el número enorme, «13 s por fase», la onda, la escalera completa y la fecha.
 
 **Qué se toca:** «Descargar» (PNG) y «Compartir» (Web Share API con el archivo; si el teléfono no lo soporta, cae a descarga).
 
@@ -182,7 +183,7 @@ Límites verificados el 31 de diciembre de 2026 y el 1 de enero de 2027. Si al m
 index.html                  La app completa (o el prototipo tal cual)
 manifest.webmanifest        Nombre, íconos, colores, modo standalone
 sw.js                       Cachea el shell para que funcione sin conexión
-icons/                      192x192 y 512x512, más el maskable
+icons/                      192x192, 512x512, maskable, el de iPhone (180) y el favicon SVG
 ```
 
 ### Analítica

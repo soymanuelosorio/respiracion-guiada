@@ -77,3 +77,9 @@
   .h-orb .h-in{display:none}
   .h-orb .h-ex{display:none}
 }
+
+/* marca: símbolo y nombre (DESIGN.md, sección Marca) */
+.brand{display:flex;align-items:center;gap:var(--s2);margin:0;font-size:19px;line-height:24px;font-weight:600;letter-spacing:-.01em;color:var(--label)}
+.brand-mark{width:1.75rem;height:1.125rem;flex:none}
+#welcome .brand{color:var(--label);max-width:none}
+#welcome .brand svg{width:1.75rem;height:1.125rem;margin:0}

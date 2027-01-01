@@ -118,7 +118,7 @@ function render(){
 
 /* ---------- compartir la app ---------- */
 $('h-share').addEventListener('click',function(){
-  var url=location.origin+location.pathname, note=$('h-share-note'), data={title:'Respira',text:'Respira un momento conmigo.',url:url};
+  var url=location.origin+location.pathname, note=$('h-share-note'), data={title:'Ondaliento',text:'Respira un momento conmigo en Ondaliento.',url:url};
   function copy(){
     if(!navigator.clipboard){ note.textContent='Copia este enlace: '+url; return; }
     navigator.clipboard.writeText(url).then(function(){ note.textContent='Enlace copiado. Pégalo en el chat que quieras.'; },function(){ note.textContent='Copia este enlace: '+url; });

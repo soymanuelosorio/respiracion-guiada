@@ -1,6 +1,15 @@
-# Sistema de diseño
+# Sistema de diseño de Ondaliento
 
 La meta es que se sienta como una app de primera en un iPhone. Me guié por las guías de diseño de Apple, sin usar logos, íconos ni imágenes suyas. Los valores viven como variables al inicio del `<style>` en [`docs/index.html`](docs/index.html): se cambian ahí y aplican a toda la app.
+
+## Marca
+
+- **Nombre:** Ondaliento (onda y aliento). En el logo va en minúscula: «ondaliento». «Fibonacci» nombra la escalera, no la app.
+- **Símbolo:** una línea que sube, baja y termina en el punto que viaja de la animación. Degradado de `#7ee0ff` (inhalar) a `#b79bff` (exhalar), puntas redondas, punto con centro blanco. Fondo: degradado radial de `#1b2f55` a `#05060a`.
+- **Logo:** símbolo a la izquierda y nombre en Inter semibold. En el inicio va arriba a la izquierda (`.brand`); en la tarjeta para compartir, centrado arriba.
+- **Íconos** (`docs/icons/`): `ondaliento.svg` (favicon, esquinas redondas), `ondaliento-192.png`, `ondaliento-512.png`, `ondaliento-maskable-512.png` (símbolo al 80 % para el recorte de Android) y `ondaliento-apple-180.png`. En tamaños pequeños el trazo es más grueso.
+- **No hacer:** cambiar los colores del degradado, girar o deformar la línea, quitar el punto, ni poner el logo sobre fondos claros sin una versión de un solo color.
+- **Si cambia un ícono:** usar un nombre de archivo nuevo y subir `VERSION` en `docs/sw.js`, porque Android y el navegador guardan el anterior.
 
 ## Principios
 

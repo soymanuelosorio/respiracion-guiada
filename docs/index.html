@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Respiración Fibonacci: una guía visual de 65 segundos con fases de 1, 2, 3, 5, 8 y 13 segundos.">
-<title>Respiración Fibonacci</title>
+<meta name="description" content="Ondaliento: respira siguiendo la línea. Guías visuales de respiración, entre ellas la escalera Fibonacci de 65 segundos.">
+<title>Ondaliento</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icons/ondaliento.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/ondaliento-192.png">
+<link rel="apple-touch-icon" href="icons/ondaliento-apple-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Fibonacci">
+<meta name="apple-mobile-web-app-title" content="Ondaliento">
+<meta name="application-name" content="Ondaliento">
 <style>
 @font-face{
   font-family:'InterVar';font-style:normal;font-weight:100 900;font-display:swap;
@@ -243,6 +245,7 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
   <!-- ============ INICIO ============ (estilos en home.css, lógica en home.js) -->
   <section class="screen is-active" id="screen-intro" aria-label="Inicio">
     <div class="nav">
+      <p class="brand"><svg class="brand-mark" viewBox="36 118 436 276" aria-hidden="true"><defs><linearGradient id="brand-g" gradientUnits="userSpaceOnUse" x1="70" y1="256" x2="450" y2="256"><stop offset="0" stop-color="#7ee0ff"/><stop offset="1" stop-color="#b79bff"/></linearGradient></defs><path d="M173,366 A110,110 0 0 1 173,146 A110,110 0 0 1 283,256 C283,312 306,344 340,344 C385,344 384,226 424,226" fill="none" stroke="url(#brand-g)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/><circle cx="432" cy="226" r="36" fill="#b79bff"/><circle cx="432" cy="226" r="18" fill="#fff"/></svg>ondaliento</p>
       <p class="subhead" id="greet">Hola</p>
     </div>
 
@@ -893,6 +896,25 @@ function cardWave(ctx,cx,baseY,w,h,tEnd){
   ctx.shadowColor='rgba(130,190,255,.55)'; ctx.shadowBlur=34; ctx.stroke(); ctx.shadowBlur=0;
 }
 
+/* símbolo y nombre arriba de la tarjeta, centrados como un solo bloque */
+function cardBrand(x,cy){
+  var s=0.34, mark=427*s, gap=26;
+  x.font='600 68px '+FONT;
+  var word=x.measureText('ondaliento').width, left=540-(mark+gap+word)/2;
+  x.save();
+  x.translate(left-44*s,cy-256*s); x.scale(s,s);
+  var g=x.createLinearGradient(70,0,450,0);
+  g.addColorStop(0,'#7ee0ff'); g.addColorStop(1,'#b79bff');
+  x.strokeStyle=g; x.lineWidth=42; x.lineCap='round'; x.lineJoin='round';
+  x.stroke(new Path2D('M173,366 A110,110 0 0 1 173,146 A110,110 0 0 1 283,256 C283,312 306,344 340,344 C385,344 384,226 424,226'));
+  x.fillStyle='#b79bff'; x.beginPath(); x.arc(432,226,34,0,Math.PI*2); x.fill();
+  x.fillStyle='#fff'; x.beginPath(); x.arc(432,226,17,0,Math.PI*2); x.fill();
+  x.restore();
+  x.textAlign='left'; x.fillStyle='#fff';
+  x.fillText('ondaliento',left+mark+gap,cy+20);
+  x.textAlign='center';
+}
+
 function buildCard(){
   var W=1080,H=1920;
   var c=document.createElement('canvas'); c.width=W; c.height=H;
@@ -908,10 +930,12 @@ function buildCard(){
   x.textAlign='center';
   x.textBaseline='alphabetic';
 
+  cardBrand(x,230);
+
   x.fillStyle='rgba(186,206,255,.62)';
   x.font='600 30px '+FONT;
   if('letterSpacing' in x) x.letterSpacing='9px';
-  x.fillText('RESPIRACIÓN FIBONACCI',540,240);
+  x.fillText('FIBONACCI',540,372);
   if('letterSpacing' in x) x.letterSpacing='0px';
 
   x.fillStyle='rgba(198,214,255,.5)';
@@ -961,7 +985,7 @@ function cardBlob(){
 function downloadCard(){
   var url=URL.createObjectURL(cardBlob());
   var a=document.createElement('a');
-  a.href=url; a.download='respiracion-fibonacci-nivel-'+R.level+'.png';
+  a.href=url; a.download='ondaliento-nivel-'+R.level+'.png';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); },60000);
   trackShare('descarga');
@@ -970,9 +994,9 @@ function downloadCard(){
 /* sin pasos asíncronos antes de share(): iOS exige que salga del mismo toque */
 function shareCard(){
   try{
-    var file=new File([cardBlob()],'respiracion-fibonacci.png',{type:'image/png'});
+    var file=new File([cardBlob()],'ondaliento.png',{type:'image/png'});
     if(navigator.canShare && navigator.canShare({files:[file]})){
-      navigator.share({files:[file],text:'Respiración Fibonacci · llegué al nivel '+R.level+'. ¿Hasta qué nivel llegas? '+appUrl()})
+      navigator.share({files:[file],text:'Ondaliento · llegué al nivel '+R.level+' de Fibonacci. ¿Hasta qué nivel llegas? '+appUrl()})
         .then(function(){ trackShare('compartir'); }).catch(function(){});
       return;
     }

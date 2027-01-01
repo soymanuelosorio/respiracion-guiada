@@ -513,7 +513,7 @@ function shareApp(){
     if(!navigator.clipboard){ note.textContent='Copia este enlace: '+url; return; }
     navigator.clipboard.writeText(url).then(function(){ note.textContent='Enlace copiado.'; },function(){ note.textContent='Copia este enlace: '+url; });
   }
-  if(navigator.share) navigator.share({title:'Respira',text:'Respira un momento conmigo.',url:url}).catch(function(e){ if(!e||e.name!=='AbortError') copy(); });
+  if(navigator.share) navigator.share({title:'Ondaliento',text:'Respira un momento conmigo en Ondaliento.',url:url}).catch(function(e){ if(!e||e.name!=='AbortError') copy(); });
   else copy();
 }
 function resumePlay(){ if(P.on&&P.paused){ P.paused=false; P.last=performance.now(); $('play-pause').classList.remove('show'); wakeOn(); if(A) A.arm(); } }

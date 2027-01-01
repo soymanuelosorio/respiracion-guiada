@@ -240,6 +240,7 @@ $('tabs').addEventListener('click',function(e){
 function isNew(){ return !get('fib.welcomed')&&!get('fib.sessions')&&!get('fib.practica')&&!get('fib.weeks')&&!location.hash; }
 if(isNew()){
   root.insertAdjacentHTML('beforeend','<div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">'+glyph(rhythm('fibonacci'))+
+    document.querySelector('#screen-intro .brand').outerHTML.replace(/brand-g/g,'brand-g2')+
     '<h1 class="large-title" id="welcome-title">Respira siguiendo la línea</h1><p>Cuando el punto sube, inhalas. Cuando baja, exhalas. Sentado o acostado.</p>'+
     '<button class="btn btn-primary" id="welcome-go">Probar Fibonacci · 65 s</button><button class="plain" id="welcome-skip">Elegir según cómo estoy</button>'+
     '<p class="footnote">Sin cuenta. Nada sale de tu teléfono.</p></div>');
