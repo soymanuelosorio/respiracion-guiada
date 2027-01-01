@@ -465,21 +465,31 @@ function idle(now){
 }
 requestAnimationFrame(idle);
 
-/* ---------- rutas: #respiraciones y #r/<técnica> (así «atrás» funciona) ---------- */
-function route(){
-  var h=location.hash;
+/* ---------- rutas: #respiraciones y #r/<técnica> ----------
+   La pantalla cambia de una vez al tocar; la dirección se anota aparte para que «atrás» funcione.
+   Así sigue sirviendo en visores que no avisan cuando cambia la dirección. */
+function route(h){
   if(P.on) stopPlay();
   if(h==='#respiraciones'){ app.show('lib'); }
   else if(h.indexOf('#r/')===0 && T.hasOwnProperty(h.slice(3))){ openTech(h.slice(3)); }
   else if(libEl.classList.contains('is-active')||techEl.classList.contains('is-active')||gateEl.classList.contains('is-active')||$('screen-play').classList.contains('is-active')){ app.home(); }
 }
-window.addEventListener('hashchange',route);
+function go(h){
+  try{ history.pushState(null,'',h||location.pathname+location.search); }catch(e){}
+  route(h);
+}
+window.addEventListener('popstate',function(){ route(location.hash); });
+libEl.addEventListener('click',function(e){
+  var a=e.target.closest('a[href^="#"]'); if(!a) return;
+  e.preventDefault();
+  var h=a.getAttribute('href'); go(h==='#'?'':h);
+});
 
 var home=$('screen-intro').querySelector('.practice');
 home.insertAdjacentHTML('afterend','<button class="btn btn-secondary" id="btn-library">Más respiraciones, según tu momento</button>');
-$('btn-library').addEventListener('click',function(){ app.track('lib_abrio',{}); location.hash='#respiraciones'; });
-$('lib-back').addEventListener('click',function(){ location.hash=''; });
-$('tech-back').addEventListener('click',function(){ location.hash='#respiraciones'; });
+$('btn-library').addEventListener('click',function(){ go('#respiraciones'); app.track('lib_abrio',{}); });
+$('lib-back').addEventListener('click',function(){ go(''); });
+$('tech-back').addEventListener('click',function(){ go('#respiraciones'); });
 $('gate-back').addEventListener('click',function(){ openTech(current); });
 $('tab-mom').addEventListener('click',function(){ tab(false); });
 $('tab-all').addEventListener('click',function(){ tab(true); });
@@ -492,7 +502,7 @@ $('play-skip').addEventListener('click',function(){ if(P.on&&next()) paint(); })
 document.addEventListener('visibilitychange',function(){ if(document.hidden) pausePlay(); });
 window.addEventListener('blur',pausePlay);
 
-route();
+route(location.hash);
 
 window.__bib={buildSteps:buildSteps,startPlay:startPlay,openTech:openTech,openGate:openGate,state:function(){ return {on:P.on,i:P.i,t:P.t,steps:P.steps.length,current:current}; },
   advance:function(sec){ if(!P.on) return; P.t+=sec; P.elapsed+=sec; while(P.on&&P.t>=P.steps[P.i].d){ if(!next()) return; } paint(); }};
