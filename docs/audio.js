@@ -399,6 +399,7 @@ function controls(container,compact){
     gentle=gentleOn()?'0':'1'; set('fib.final',gentle); paintButtons();
   });
   paintButtons();
+  setTimeout(paintButtons,0); /* al abrir por enlace directo, la técnica actual aún no está lista */
 }
 
 /* puente para pantallas que aún avisan solo el cambio de fase; si ya usan cue(), no hace nada */
