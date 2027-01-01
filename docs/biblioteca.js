@@ -286,11 +286,12 @@ function studies(t){
   h+='<h3>Fuentes</h3><ul class="sources">'+t.src.map(function(k){ var s=B.SRC[k]; return '<li><a href="'+s[1]+'" target="_blank" rel="noopener">'+esc(s[0])+'</a></li>'; }).join('')+'</ul>';
   return '<div class="lib">'+h+'</div>';
 }
-function openTech(id){
+/* keep: al volver de una sesión o del aviso se conserva la duración elegida */
+function openTech(id,keep){
   var t=T[id]; if(!t) return;
   noteFrom();
   current=id;
-  var o=options(t); choice=o?o.list[0]:0;
+  var o=options(t); choice=o?(keep===true&&o.list.indexOf(choice)>=0?choice:o.list[0]):0;
   var h='<h1 class="large-title">'+esc(t.n)+'</h1><p class="subhead">'+esc(t.que)+'</p>';
   if(t.tipo!=='leer'){
     var viz='';
@@ -420,7 +421,8 @@ function finish(){
   $('play-done').classList.add('show'); $('play-done').scrollTop=0;
 }
 function next(){
-  P.i++; P.t=0;
+  /* el sobrante del cuadro pasa al paso siguiente: si no, la sesión se atrasa un poco en cada fase */
+  P.t=Math.max(0,P.t-P.steps[P.i].d); P.i++;
   if(P.i>=P.steps.length){ finish(); return false; }
   return true;
 }
@@ -506,7 +508,7 @@ function paint(){
   if($('play-how').textContent!==say) $('play-how').textContent=say;
   drawArt($('play-art'),t.arte,st);
 }
-function pausePlay(own){ if(P.on&&!P.paused){ P.paused=true; $('play-pause-why').textContent=own===true?'Respira normal. Sigue cuando quieras.':'La sesión se detuvo porque saliste de la pantalla.'; $('play-pause').classList.add('show'); if(A) A.stop(); } }
+function pausePlay(own){ if(P.on&&!P.paused){ P.paused=true; $('play-pause-why').textContent=own===true?'Respira normal. Sigue cuando quieras.':'La sesión se detuvo porque saliste de la pantalla.'; $('play-pause').classList.add('show'); setTimeout(function(){ if(P.paused) $('play-resume').focus({preventScroll:true}); },60); if(A) A.stop(); } }
 function shareApp(){
   var url=location.origin+location.pathname.replace(/index\.html$/,''), note=$('play-share-note');
   function copy(){
@@ -517,7 +519,7 @@ function shareApp(){
   else copy();
 }
 function resumePlay(){ if(P.on&&P.paused){ P.paused=false; P.last=performance.now(); $('play-pause').classList.remove('show'); wakeOn(); if(A) A.arm(); } }
-function leavePlay(){ stopPlay(); openTech(current); }
+function leavePlay(){ stopPlay(); openTech(current,true); }
 
 /* ---------- qué se oye en cada fase ---------- */
 /* palabras de cada fase según el método; «detalle» = las dos primeras respiraciones dicen además cómo */
@@ -628,7 +630,7 @@ libEl.addEventListener('click',function(e){
 });
 
 $('tech-back').addEventListener('click',function(){ if(window.FibUI) window.FibUI.go(from[0]); else go(from[0]); });
-$('gate-back').addEventListener('click',function(){ openTech(current); });
+$('gate-back').addEventListener('click',function(){ openTech(current,true); });
 $('play-exit').addEventListener('click',leavePlay);
 $('play-exit-2').addEventListener('click',leavePlay);
 $('play-close').addEventListener('click',leavePlay);
