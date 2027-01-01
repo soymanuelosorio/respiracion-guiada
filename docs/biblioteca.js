@@ -276,8 +276,8 @@ function openTech(id){
     if(t.arte.rostro||t.arte.cuerpo) h+='<canvas class="viz" id="viz-art" style="height:210px" aria-hidden="true"></canvas>';
     h+='<h3>Cómo se hace</h3><ol class="steps">'+t.como.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ol>';
     if(o){ h+='<div class="seg" id="tech-seg">'+o.list.slice().sort(function(a,b){ return a-b; }).map(function(v){ return '<button data-v="'+v+'" aria-pressed="'+(v===choice)+'">'+o.label(v)+'</button>'; }).join('')+'</div>'; }
-    h+='<div class="sound" id="tech-sound"><p class="footnote">Para practicar con los ojos cerrados: activa el sonido. La música es opcional.</p></div>';
     h+='<button class="btn btn-primary" id="tech-start">Empezar</button>';
+    h+='<div class="sound" id="tech-sound"><p class="footnote">Para practicar con los ojos cerrados: activa el sonido. La música es opcional.</p></div>';
     h+='<div class="care"><p>'+esc(t.cuidado)+'</p><p style="margin-top:8px">Sentado o acostado. Nunca manejando ni en el agua, tampoco en la ducha.'+(t.cuidado.indexOf('consulta antes')<0?' Con embarazo o problemas de corazón, pulmón o epilepsia, consulta antes.':'')+'</p></div>';
   }
   h+='<h3>Qué dicen los estudios</h3><p class="subhead">'+esc(t.estudios)+'</p>';
