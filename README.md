@@ -87,7 +87,7 @@ Estas no se negocian sin hablarlo con Manuel:
 
 - **Una sola técnica**: la respiración de Fibonacci. Nada de catálogo de métodos en la v1.
 - **Sin promesas de salud**: no se dice «cura la ansiedad», «baja el cortisol» ni nada parecido. Se dice qué es y cómo se hace.
-- **Sin cuenta y sin backend**: todo en el navegador. Nada sale del teléfono.
+- **Sin cuenta y sin backend**: todo en el navegador. Nada personal sale del teléfono; si la medición está encendida, solo salen eventos anónimos y la app lo dice en el inicio.
 - **Costo cero**: solo planes gratis. Sin tarjeta, sin dominio comprado, sin suscripciones.
 - **Web antes que app de tienda.**
 - **El aviso de mareo se queda.**
