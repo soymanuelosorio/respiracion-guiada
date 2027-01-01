@@ -20,7 +20,8 @@ El detalle de la semana 1 está marcado en la sección 10 del [PRD.md](PRD.md). 
 - Historial de 20 sesiones y récord, guardados en el teléfono, con borrado que pide confirmación.
 - Tarjeta de 1080 x 1920 con el nivel alcanzado, para descargar o compartir.
 - Pausa al salir de la pantalla, pantalla encendida donde el navegador lo permite y aviso de mareo en el nivel de 13.
-- Instalable (manifest, íconos, service worker).
+- Un punto por segundo sobre la curva, con el conteo 1 a n del tramo en curso (a la izquierda al inhalar, a la derecha al exhalar).
+- Instalable (manifest, íconos, service worker). Al publicar un cambio, subir `VERSION` en `docs/sw.js`; la copia instalada lo muestra la segunda vez que se abre.
 
 ## Estructura
 
