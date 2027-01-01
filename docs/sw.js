@@ -1,7 +1,7 @@
 /* Guarda la app en el teléfono para que abra sin conexión.
    Pide primero la versión publicada y usa la copia guardada si no hay red. Sube VERSION cada vez que publiques un cambio de la app. */
-var VERSION = 'fib-v27';
-var SHELL = ['./', 'config.js', 'audio.js', 'extras.js', 'tecnicas.js', 'biblioteca.js', 'biblioteca.css', 'home.css', 'home.js', 'app.css', 'app.js', 'sonido.css', 'sonido.js', 'manifest.webmanifest', 'icons/ondaliento-192.png', 'icons/ondaliento.svg'];
+var VERSION = 'fib-v28';
+var SHELL = ['./', 'config.js', 'voz.js', 'voz-1.mp3', 'audio.js', 'extras.js', 'tecnicas.js', 'biblioteca.js', 'biblioteca.css', 'home.css', 'home.js', 'app.css', 'app.js', 'sonido.css', 'sonido.js', 'manifest.webmanifest', 'icons/ondaliento-192.png', 'icons/ondaliento.svg'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
@@ -34,6 +34,8 @@ self.addEventListener('fetch', function (e) {
   var key = req.mode === 'navigate' ? './' : req;
   e.respondWith(caches.open(VERSION).then(function (cache) {
     return cache.match(key, { ignoreSearch: true }).then(function (hit) {
+      /* la voz grabada no cambia dentro de una versión (si se regraba, cambia de nombre): sin esperar a la red */
+      if (hit && /\/voz-\d+\.mp3$/.test(req.url)) return hit;
       var net = fetch(req.url, { cache: 'no-cache' }).then(function (res) {
         if (res.ok && !res.redirected) cache.put(key, res.clone());
         return res;

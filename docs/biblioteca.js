@@ -459,14 +459,14 @@ function paint(){
   var say='';
   if(s.k==='prep'){
     put('Prepárate',left+'<small>s</small>',t.n,PREP);
-    if(A) A.cue('prep',{kind:'prep',dur:s.d-P.t,total:s.d,say:'Prepárate',tick:true});
+    if(A){ A.cue('prep',{kind:'prep',dur:s.d-P.t,total:s.d,say:'Prepárate',tick:true}); A.tick(left); }
     drawFlow(c,function(){ return 0; },P.t,3,3,PREP);
     if(t.ritmo) st={type:'rest',v:0,time:0,side:'izq'};
   }else if(s.k==='ciclo'){
     var a=at(t.ritmo,P.t); st=a; st.time=P.elapsed;
     var word=t.ritmo.length===3&&a.type==='rest'?'Pausa':WORD[a.type];
     put(word,a.left+'<small>s</small>',(s.i+1)+' de '+s.n,colorOf(a.type));
-    if(A) A.cue(P.i+':'+a.k,cycleCue(t,a.type,a.side,a.rem,t.ritmo[a.k][1],s.i<2));
+    if(A){ A.cue(P.i+':'+a.k,cycleCue(t,a.type,a.side,a.rem,t.ritmo[a.k][1],s.i<2)); A.tick(a.left); }
     say=how(t,a);
     drawCycle(c,t.ritmo,a);
   }else if(s.k==='libre'){
@@ -489,12 +489,13 @@ function paint(){
     var up=s.k==='sin-aire';
     if(A) A.cue(P.i+':h',up?{kind:'waiting',dur:s.d-P.t,total:s.d,tick:true,soft:true,say:'Suelta el aire y quédate sin él mientras estés cómodo. Toca la pantalla para respirar.'}
       :{kind:'full',dur:s.d-P.t,total:s.d,tick:true,count:true,say:'Retén, '+s.d+' segundos'});
+    if(A) A.tick(left);
     put(up?'Quédate sin aire':'Retén',up?Math.floor(P.t)+'<small>s</small>':left+'<small>s</small>',ronda+(up?' · solo mientras estés cómodo':''),EX);
     var nivel=up?0:.5;
     drawFlow(c,function(){ return nivel; },P.t,3,3,EX);
   }else if(s.k==='sostener'){
     put('Inhala hondo y sostén',left+'<small>s</small>',ronda,IN);
-    if(A) A.cue(P.i+':s',{kind:'full',dur:s.d-P.t,total:s.d,tick:true,count:true,say:'Inhala hondo y sostén'});
+    if(A){ A.cue(P.i+':s',{kind:'full',dur:s.d-P.t,total:s.d,tick:true,count:true,say:'Inhala hondo y sostén'}); A.tick(left); }
     drawFlow(c,function(u){ return ease(u/2); },P.t,3,3,IN);
   }else if(s.k==='descanso'){
     put('Respira normal',left+'<small>s</small>',ronda,PREP);
@@ -502,6 +503,7 @@ function paint(){
       var sigue=P.steps[P.i+1];
       if(sigue && sigue.k!=='descanso' && s.d-P.t<=3) A.cue(P.i+':p',{kind:'prep',dur:s.d-P.t,total:3,say:'Prepárate',tick:true});
       else A.cue(P.i+':d',{kind:'rest',dur:s.d-P.t-(sigue?3:0),total:s.d-(sigue?3:0),tick:true,soft:true,say:'Respira normal'});
+      A.tick(left);
     }
     drawFlow(c,function(u){ return u<0?0:.4*(.5-.5*Math.cos(u*Math.PI/4)); },P.t,4,4,PREP);
   }

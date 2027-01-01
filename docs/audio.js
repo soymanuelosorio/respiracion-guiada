@@ -1,6 +1,6 @@
 /* Guía sonora para respirar con los ojos cerrados. Todo se genera en el teléfono (sin archivos ni conexión).
    Inhalar y exhalar suenan a aire y duran exactamente la fase; retener es un tono suave y quieto.
-   Con voz, además se nombra la fase y se cuenta cada segundo. */
+   Con voz, además se nombra la fase y se dice cada número a la vez que aparece en pantalla. */
 (function(){
 'use strict';
 function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -25,8 +25,8 @@ function session(kind){ try{ if(navigator.audioSession) navigator.audioSession.t
 function audio(){
   if(!ctx){
     var A=window.AudioContext||window.webkitAudioContext; if(!A) return null;
-    /* «playback» pide un colchón de audio más grande: menos cortes en teléfonos ocupados */
-    session('playback'); try{ ctx=new A({latencyHint:'playback'}); }catch(e){ ctx=new A(); }
+    /* «balanced»: poco retraso para que la voz siga a la pantalla, sin quedarse sin colchón */
+    session('playback'); try{ ctx=new A({latencyHint:'balanced'}); }catch(e){ ctx=new A(); }
     born=Date.now();
     master=ctx.createGain(); master.gain.value=vol; master.connect(ctx.destination);
     if(probe) probe('guia',master);
@@ -131,15 +131,6 @@ function silence(){
   });
 }
 function later(seconds,fn){ timers.push(setTimeout(fn,seconds*1000)); }
-/* la voz cuenta cada segundo de la fase («dos», «tres»…) */
-function counting(s,total,done){
-  for(var k=1;k<total-.4;k++){
-    var delay=k-done; if(delay<.02) continue;
-    var word=s.count==='down'?Math.round(total-k):(s.count?k+1:(s.soft&&Math.round(total-k)===10?'Quedan diez':''));
-    if(word) (function(w){ later(delay,function(){ sayIfFree(String(w)); }); })(word);
-  }
-}
-
 /* cómo suena el aire según por dónde pasa */
 var AIR={
   nose:{in:[700,1600,.8,1.1],out:[1300,700,.7,1.15]},
@@ -164,10 +155,6 @@ function play(s){
   else if(s.kind==='rest') bell(528);
   else if(s.kind==='bell') bell(528);
   else if(s.kind==='prep') for(var i=0;i<d-.25;i++) bell(660,i,.08);
-  if(s.tick){
-    if(s.kind==='prep') for(var n=1;n<total-.4;n++){ (function(w,at){ if(at>0) later(at,function(){ sayIfFree(String(w)); }); })(Math.round(total-n),n-done); }
-    else counting(s,total,done);
-  }
 }
 
 /* ---------- música de fondo, sintetizada aquí (sin grabaciones) ---------- */
@@ -267,11 +254,52 @@ function chooseMusic(kind){
   if(!running&&music) preview=setTimeout(stopMusic,8000);
 }
 
-/* ---------- voz en español (la del propio teléfono) ---------- */
-function canSpeak(){ return active() && voiceOn && window.speechSynthesis && window.SpeechSynthesisUtterance; }
-/* la cuenta no interrumpe una frase: si todavía está hablando, ese segundo lo marca solo el tic */
-function sayIfFree(text){ if(canSpeak() && !window.speechSynthesis.speaking) say(text,true); }
-/* pedir la lista de voces cuesta en el teléfono: se elige una vez y se recuerda */
+/* ---------- voz en español ----------
+   Grabada de antemano (voz.js dice dónde empieza cada frase) y tocada por el mismo reloj que el resto del sonido,
+   así arranca al instante y nada se queda en cola. La voz del teléfono solo se usa si el archivo no carga. */
+var clips=null, loading=false, waiting=null, voiceBus=null, talking=null;
+function loadVoice(){
+  var V=window.VOZ, Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  if(clips||loading||!V||!window.fetch||!Off) return;
+  loading=true;
+  var done=function(buffer){
+    clips=buffer; loading=false;
+    var w=waiting; waiting=null;
+    if(w && Date.now()-w.at<600) say(w.text); /* tarde ya no: la pantalla va por otra cosa */
+  };
+  var failed=function(){ loading=false; waiting=null; };
+  fetch(V.file).then(function(r){ if(!r.ok) throw new Error('voz'); return r.arrayBuffer(); })
+    .then(function(data){ return new Promise(function(ok,no){ var p=new Off(1,1,24000).decodeAudioData(data,ok,no); if(p&&p.catch) p.catch(nothing); }); })
+    .then(done).catch(failed);
+}
+function canSpeak(){ return active() && voiceOn; }
+/* una frase nueva calla la anterior; un número nunca pisa una frase que aún está sonando: se salta */
+function say(text){
+  if(!text || !canSpeak()) return;
+  var number=/^\d+$/.test(text);
+  if(!clips){
+    if(loading){ waiting={text:text,at:Date.now()}; return; }
+    loadVoice(); phoneVoice(text,number); return;
+  }
+  var c=window.VOZ.clips[text];
+  if(!c){ phoneVoice(text,number); return; }
+  if(!audio()) return;
+  if(number && talking && talking.phrase && ctx.currentTime<talking.ends-.2) return;
+  stopClip();
+  if(!voiceBus){ voiceBus=ctx.createGain(); voiceBus.gain.value=1.3; voiceBus.connect(master); if(probe) probe('voz',voiceBus); }
+  var src=ctx.createBufferSource(), g=ctx.createGain(), t=ctx.currentTime;
+  src.buffer=clips; src.connect(g); g.connect(voiceBus);
+  src.start(t,c[0],c[1]);
+  var mine=talking={s:src,g:g,phrase:!number,ends:t+c[1]};
+  src.onended=function(){ if(talking===mine) talking=null; };
+}
+function stopClip(){
+  if(!talking||!ctx) return;
+  var t=ctx.currentTime;
+  try{ talking.g.gain.setTargetAtTime(0,t,.015); talking.s.stop(t+.06); }catch(e){}
+  talking=null;
+}
+/* respaldo: la voz del teléfono. Se cancela lo anterior para que nunca haya cola */
 var chosen=null, watching=false;
 function spanish(synth){
   if(chosen) return chosen;
@@ -283,18 +311,30 @@ function spanish(synth){
   });
   return chosen;
 }
-function say(text,keep){
-  if(!text || !canSpeak()) return;
+function phoneVoice(text,number){
+  var synth=window.speechSynthesis;
+  if(!synth || !window.SpeechSynthesisUtterance) return;
   try{
-    var synth=window.speechSynthesis, u=new window.SpeechSynthesisUtterance(text);
-    var pick=spanish(synth);
+    if(number && (synth.speaking||synth.pending)) return;
+    var u=new window.SpeechSynthesisUtterance(text), pick=spanish(synth);
     if(pick){ u.voice=pick; u.lang=pick.lang; } else u.lang='es-ES';
     u.rate=1.05; u.volume=vol;
-    if(!keep) synth.cancel();
+    if(!number) synth.cancel();
     synth.speak(u);
   }catch(e){}
 }
-function hush(){ try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} }
+function hush(){ waiting=null; stopClip(); try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} }
+
+/* ---------- la cuenta: la pantalla avisa qué segundo está mostrando y la voz dice ese ---------- */
+var counted=null, shownSecond=null;
+function tick(left){
+  if(left===shownSecond) return; shownSecond=left;
+  var s=counted;
+  if(!s || !s.tick || !canSpeak()) return;
+  if(left>=Math.ceil((s.total||s.dur)-.01)) return; /* el primer segundo es para el nombre de la fase */
+  if(s.kind==='prep'||s.count) say(String(left));
+  else if(s.soft && left===10) say('Quedan diez');
+}
 
 /* ---------- lo que usan las sesiones ---------- */
 /* suena solo cuando cambia la clave; dur = segundos que le quedan a la fase */
@@ -303,6 +343,7 @@ function cue(key,spec,bridged){
   /* tras una pausa, el primer aviso de fase trae de vuelta la música */
   if(!running){ running=true; startMusic(); }
   if(key===lastKey) return; lastKey=key;
+  counted=spec; shownSecond=null;
   if(!active()) return;
   silence(); play(spec); say(spec.say);
   if(navigator.vibrate && (spec.kind==='in'||spec.kind==='out')) navigator.vibrate(spec.kind==='in'?40:[20,60,20]);
@@ -312,7 +353,7 @@ function cue(key,spec,bridged){
 function fresh(){
   if(!ctx) return;
   silence(); stopMusic();
-  var old=ctx; ctx=null; master=null; air=null; bus=null;
+  var old=ctx; ctx=null; master=null; air=null; bus=null; voiceBus=null; talking=null;
   try{ if(old.close) old.close().catch(nothing); }catch(e){}
 }
 var seen=0, stuck=0, rescue=null, born=0;
@@ -344,12 +385,13 @@ function arm(){
   startMusic();
   if(!on) return;
   session('playback'); audio();
-  /* iPhone solo deja hablar después si la voz se usó una vez dentro del toque */
-  if(voiceOn && window.speechSynthesis && window.SpeechSynthesisUtterance){
+  if(voiceOn) loadVoice();
+  /* por si hiciera falta la voz del teléfono: iPhone solo la deja hablar si se usó una vez dentro del toque */
+  if(voiceOn && !clips && window.speechSynthesis && window.SpeechSynthesisUtterance){
     try{ var u=new window.SpeechSynthesisUtterance(' '); u.volume=0; window.speechSynthesis.speak(u); }catch(e){}
   }
 }
-function quiet(){ clearDemo(); lastKey=null; silence(); hush(); }
+function quiet(){ clearDemo(); lastKey=null; counted=null; silence(); hush(); }
 function stop(){
   running=false; quiet();
   clearTimeout(pending); pending=setTimeout(stopMusic,0); /* si enseguida llega end() suave, la música no se corta */
@@ -374,7 +416,10 @@ function demo(list){
   stop(); forced=true; session('playback'); audio();
   var at=0;
   list.forEach(function(s,i){
-    var run=function(){ silence(); play(s); say(s.say); };
+    var run=function(){
+      silence(); play(s); say(s.say);
+      if(s.tick && (s.count||s.kind==='prep')) for(var k=1;k<s.total;k++) (function(k){ demos.push(setTimeout(function(){ say(String(s.total-k)); },k*1000)); })(k);
+    };
     if(!i) run(); else demos.push(setTimeout(run,at*1000));
     at+=(s.dur||1)+.9;
   });
@@ -408,12 +453,12 @@ function onChange(fn){ if(typeof fn==='function') listeners.push(fn); }
 function setSound(value){
   on=value; set('fib.tone',on?'1':'0'); paintButtons();
   quiet(); /* al activarlo a mitad de sesión, la fase actual suena en el acto */
-  if(on){ session('playback'); audio(); bell(528); say('Sonido activado'); }
+  if(on){ session('playback'); audio(); if(voiceOn) loadVoice(); bell(528); say('Sonido activado'); }
   else session('auto');
 }
 function setVoice(value){
   voiceOn=value; set('fib.voz',voiceOn?'1':'0'); paintButtons();
-  if(voiceOn) say('Voz activada'); else hush();
+  if(voiceOn){ loadVoice(); say('Voz activada'); } else hush();
 }
 function setGuide(v){ vol=v>=.1&&v<=1?v:.7; set('fib.vol',String(vol)); if(master) master.gain.value=vol; }
 function setMusicVolume(v){ mvol=v>=.1&&v<=1?v:.25; set('fib.musica.vol',String(mvol)); if(bus) bus.gain.value=mvol; }
@@ -501,7 +546,22 @@ function meter(){
     peaks={};
   },100);
   work(add,box);
-  return function(name,node){ var a=ctx.createAnalyser(); a.fftSize=2048; node.connect(a); taps[name]=a; };
+  /* desfase voz-pantalla: milisegundos entre que cambia el número y que la voz empieza a sonar */
+  var number=null, changed=0, sounding=false, raf=window.requestAnimationFrame.bind(window), data=new Float32Array(256);
+  (function lag(){
+    var el=document.querySelector('.screen.is-active .count, .screen.is-active #play-count'), now=performance.now();
+    var text=el?el.textContent:null;
+    if(text!==number){ number=text; changed=now; }
+    var a=taps.voz;
+    if(a){
+      var quiet=true; a.getFloatTimeDomainData(data);
+      for(var i=0;i<data.length;i++) if(Math.abs(data[i])>.02){ quiet=false; break; }
+      if(!quiet && !sounding) add('V pantalla='+number+' voz +'+Math.round(now-changed)+'ms'+(ctx&&ctx.baseLatency!=null?' salida '+Math.round(((ctx.outputLatency||0)+ctx.baseLatency)*1000)+'ms':''));
+      sounding=!quiet;
+    }
+    raf(lag);
+  })();
+  return function(name,node){ var a=ctx.createAnalyser(); a.fftSize=name==='voz'?256:2048; node.connect(a); taps[name]=a; };
 }
 /* trabajo por segundo: cuadros, milisegundos de código por cuadro, cambios en la página y trazos dibujados.
    Son cuentas que no dependen del equipo; los milisegundos sí. */
@@ -534,5 +594,6 @@ function work(add,box){
 }
 if(/[?&]medir/.test(location.search)) probe=meter();
 
-window.FibAudio={phase:phase,cue:cue,arm:arm,stop:stop,end:end,demo:demo,controls:controls,settings:settings,change:change,onChange:onChange,isOn:function(){ return on; }};
+if(on && voiceOn) loadVoice();
+window.FibAudio={tick:tick,phase:phase,cue:cue,arm:arm,stop:stop,end:end,demo:demo,controls:controls,settings:settings,change:change,onChange:onChange,isOn:function(){ return on; }};
 })();
