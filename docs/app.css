@@ -29,9 +29,12 @@
 .u-empty p{color:var(--label-2);margin:var(--s2) 0 var(--s4)}
 
 /* ---------- bienvenida ---------- */
-#welcome{position:absolute;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:var(--s5) var(--margin) calc(var(--s5) + var(--safe-b));gap:var(--s3);overflow-y:auto}
+#welcome{position:absolute;inset:0;z-index:9;outline:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:var(--s5) var(--margin) calc(var(--s5) + var(--safe-b));gap:var(--s3);overflow-y:auto}
 #welcome[hidden]{display:none}
-#welcome svg{width:100%;height:9rem;margin-bottom:var(--s4);flex:none}
+/* centrada sin cortar nada cuando la pantalla es baja */
+#welcome>:first-child{margin-top:auto}
+#welcome>:last-child{margin-bottom:auto}
+#welcome>svg{width:100%;height:clamp(3.5rem,16vh,9rem);margin-bottom:var(--s4);flex:none}
 #welcome p{margin:0;color:var(--label-2);max-width:30ch}
 #welcome .btn{max-width:360px;flex:none}
 #welcome .plain{min-height:var(--hit)}

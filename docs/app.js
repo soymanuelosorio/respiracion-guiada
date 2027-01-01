@@ -150,7 +150,7 @@ function renderProgress(){
   else html+='<div class="u-group">'+all.slice(0,20).map(function(s){
     var d=new Date(s.fecha), when=d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
     var inner='<span class="u-grow"><b>'+esc(name(s.id))+'</b><small>'+esc(when)+(s.how?' · '+esc(s.how):'')+'</small></span><span class="u-side">'+esc(s.side)+'</span>'+CHEV;
-    return s.id==='fibonacci'?'<button class="u-row" data-fib="1">'+inner+'</button>':'<a class="u-row" href="#r/'+s.id+'">'+inner+'</a>';
+    return s.id==='fibonacci'?'<button class="u-row" data-fibcard="1">'+inner+'</button>':'<a class="u-row" href="#r/'+s.id+'">'+inner+'</a>';
   }).join('')+'</div>';
   $('progress-body').innerHTML=html;
   $('go-clear').style.display=(all.length||rec||H.practice().length)?'':'none';
@@ -159,6 +159,7 @@ function renderProgress(){
 progressEl.addEventListener('click',function(e){
   var a=e.target.closest('a[href^="#"]'); if(a){ e.preventDefault(); return go(a.getAttribute('href')); }
   if(e.target.closest('[data-fib]')) return startFib();
+  if(e.target.closest('[data-fibcard]')){ go(''); var card=document.querySelector('#screen-intro .practice'); if(card&&card.scrollIntoView) card.scrollIntoView({block:'center'}); return; }
   if(e.target.closest('#go-install')) return installSheet();
   if(e.target.closest('#go-clear')){
     openSheet('¿Borrar tu historial?','<p class="subhead">Se borran tus sesiones, tu récord y tu mapa de este teléfono. No se puede deshacer.</p><button class="btn btn-secondary u-danger" id="do-clear">Borrar historial</button><button class="btn btn-primary" id="no-clear">Cancelar</button>');
@@ -243,8 +244,10 @@ if(isNew()){
     document.querySelector('#screen-intro .brand').outerHTML.replace(/brand-g/g,'brand-g2')+
     '<h1 class="large-title" id="welcome-title">Respira siguiendo la línea</h1><p>Cuando el punto sube, inhalas. Cuando baja, exhalas. Sentado o acostado.</p>'+
     '<button class="btn btn-primary" id="welcome-go">Probar Fibonacci · 65 s</button><button class="plain" id="welcome-skip">Elegir según cómo estoy</button>'+
+    '<p class="footnote">Nunca manejando ni en el agua, tampoco en la ducha. Con embarazo o problemas de corazón, pulmón o epilepsia, consulta antes.</p>'+
     '<p class="footnote">Sin cuenta. Nada sale de tu teléfono.</p></div>');
   behind(true);
+  $('welcome').tabIndex=-1; $('welcome').focus({preventScroll:true});
   var done=function(){ set('fib.welcomed','1'); $('welcome').hidden=true; behind(false); };
   $('welcome-go').addEventListener('click',function(){ done(); startFib(); });
   $('welcome-skip').addEventListener('click',done);
