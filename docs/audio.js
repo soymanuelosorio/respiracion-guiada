@@ -484,7 +484,37 @@ function meter(){
     add(second+'s guia '+show('guia')+' musica '+show('musica')+' '+(ctx?ctx.state+' t='+ctx.currentTime.toFixed(0):'sin-ctx')+(window.speechSynthesis&&window.speechSynthesis.speaking?' voz':'')+' '+word);
     peaks={};
   },100);
+  work(add,box);
   return function(name,node){ var a=ctx.createAnalyser(); a.fftSize=2048; node.connect(a); taps[name]=a; };
+}
+/* trabajo por segundo: cuadros, milisegundos de código por cuadro, cambios en la página y trazos dibujados.
+   Son cuentas que no dependen del equipo; los milisegundos sí. */
+function work(add,box){
+  var frames=0, js=0, worst=0, dom=0, root=0, draws=0, blur=0, long=0, voces=0, second=0;
+  var raf=window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame=function(cb){
+    return raf(function(t){
+      var a=performance.now(); cb(t); var d=performance.now()-a;
+      js+=d; if(d>worst) worst=d;
+    });
+  };
+  (function count(){ frames++; raf(count); })();
+  new MutationObserver(function(list){
+    list.forEach(function(m){ if(m.target===box||box.contains(m.target)) return; dom++; if(m.target===document.documentElement) root++; });
+  }).observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});
+  var C=window.CanvasRenderingContext2D&&window.CanvasRenderingContext2D.prototype;
+  if(C) ['stroke','fill','fillText','strokeText','fillRect'].forEach(function(n){
+    var f=C[n]; C[n]=function(){ draws++; if(this.shadowBlur>0) blur++; return f.apply(this,arguments); };
+  });
+  var S=window.speechSynthesis;
+  if(S&&S.getVoices){ var g=S.getVoices.bind(S); try{ S.getVoices=function(){ voces++; return g(); }; }catch(e){} }
+  try{ new PerformanceObserver(function(l){ long+=l.getEntries().length; }).observe({entryTypes:['longtask']}); }catch(e){}
+  setInterval(function(){
+    second++;
+    var heap=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+'MB':'-';
+    add('P'+second+' cuadros='+frames+' js/cuadro='+(frames?(js/frames).toFixed(2):0)+' max='+worst.toFixed(1)+' dom='+dom+' raiz='+root+' trazos='+draws+' sombra='+blur+' voces='+voces+' largas='+long+' nodos='+(live.length+notes.length)+' '+heap);
+    frames=0; js=0; worst=0; dom=0; root=0; draws=0; blur=0; voces=0;
+  },1000);
 }
 if(/[?&]medir/.test(location.search)) probe=meter();
 
