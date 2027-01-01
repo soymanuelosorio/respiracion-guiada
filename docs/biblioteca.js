@@ -43,7 +43,8 @@ libEl.classList.add('lib');
 var X=window.FibExtras;
 if(X) X.block($('play-done'),$('play-share').parentNode);
 var A=window.FibAudio;
-if(A) A.controls(document.querySelector('#screen-play .run-foot'),true);
+function sonido(el,compact){ if(window.FibSound) window.FibSound.bar(el); else if(A) A.controls(el,compact); }
+sonido(document.querySelector('#screen-play .run-foot'),true);
 
 /* ---------- dibujo ---------- */
 function canvas(cv,h){
@@ -300,7 +301,7 @@ function openTech(id){
   }
   h+='<div class="u-group t-studies"><button class="u-row" id="tech-studies"><span class="u-grow"><b>Qué dicen los estudios</b><small>Evidencia: '+esc(t.evt)+'</small></span><svg class="u-chev" width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="m1 1 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
   if(t.tipo!=='leer'){
-    h+='<div class="t-dock">';
+    h+='<div class="t-dock"><div id="tech-bar"></div>';
     if(o){ h+='<div class="seg" id="tech-seg">'+o.list.slice().sort(function(a,b){ return a-b; }).map(function(v){ return '<button data-v="'+v+'" aria-pressed="'+(v===choice)+'">'+o.label(v)+'</button>'; }).join('')+'</div>'; }
     h+='<button class="btn btn-primary" id="tech-start">'+(t.tipo==='puerta'?'Revisar el aviso y empezar':'Empezar')+'</button></div>';
   }
@@ -315,7 +316,7 @@ function openTech(id){
   $('tech-studies').addEventListener('click',function(){ if(window.FibUI) window.FibUI.sheet('Qué dicen los estudios',studies(t)); });
   var sound=$('tech-sound');
   if(sound && A){
-    A.controls(sound);
+    if(window.FibSound) window.FibSound.bar($('tech-bar')); else A.controls(sound);
     var test=document.createElement('button');
     test.type='button'; test.className='plain tone'; test.id='tech-demo'; test.textContent='Escuchar las señales';
     test.addEventListener('click',function(){ A.demo(signals(t)); });

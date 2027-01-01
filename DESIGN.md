@@ -124,3 +124,24 @@ Los avisos no cambiaron: el aviso antes de cada rápida o de apnea, los cuidados
 | Sin revisar | Celular real (sonido, vibración, instalar, calendario, compartir), lector de pantalla y texto al 200 %. |
 
 Para volver atrás: revertir el commit de la estructura.
+
+## Controles de sonido y música (1 de enero de 2027)
+
+Pedido de Manu: que su estado se vea, se alcancen con el pulgar y sirvan con los ojos casi cerrados. Contrato según la skill `interface-quality`.
+
+- **Barra** (`.snd`): dos interruptores de 56 px, «Sonido» y «Música», abajo. Encendido es blanco con texto negro, apagado es oscuro con borde, y debajo del nombre se lee el estado o la música que suena. Al lado, ajustes.
+- **Dónde:** en la ficha, sobre la duración y «Empezar»; en las dos sesiones, al pie. En Progreso es una fila con el resumen.
+- **Encender música** recupera la última que se eligió.
+- **Hoja** (no pausa la sesión): guía, voz, final para dormir como interruptores; la música como cuatro botones grandes; dos volúmenes.
+- Lo que no aplica se ve atenuado (voz sin guía, volumen sin música).
+- El sonido sigue en `docs/audio.js`; los controles solo usan `FibAudio.settings`, `change` y `onChange`. Lógica y estilos: `docs/sonido.js` y `docs/sonido.css`.
+
+### Pasada de acabado
+
+| Qué | Resultado |
+|---|---|
+| Contraste de texto (390 px, 13 pantallas) | Un caso bajo 4,5:1 (la «s» de los niveles), corregido. |
+| Teclado | Con una hoja o la bienvenida abierta, el foco no pasa a lo de atrás; Escape cierra y el foco vuelve. |
+| Movimiento | Las hojas entran en 0,32 s; con «reducir movimiento», sin transición. |
+| Anchos 320, 390 y 1440 | Sesiones sin desplazamiento vertical con la barra nueva. |
+| Sin revisar | Celular real, lector de pantalla y texto al 200 %. |

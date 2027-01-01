@@ -47,15 +47,17 @@ function row(id,note){
 /* ---------- hojas y avisos ---------- */
 root.insertAdjacentHTML('beforeend','<div id="dim"></div><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="s-head"><h2 class="title2" id="sheet-title"></h2><button class="u-icon" id="sheet-close" aria-label="Cerrar"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div id="sheet-body"></div></div><div id="toast" role="status"></div>');
 var before=null, onClose=null;
+/* mientras haya un diálogo, lo de atrás no recibe foco ni toques */
+function behind(off){ Array.prototype.forEach.call(root.querySelectorAll(':scope>.screen,:scope>#tabs'),function(el){ el.inert=off; }); }
 function openSheet(title,html,closing){
-  before=document.activeElement; onClose=closing||null;
+  before=document.activeElement; onClose=closing||null; behind(true);
   $('sheet-title').textContent=title; $('sheet-body').innerHTML=html; $('sheet-body').scrollTop=0;
   $('sheet').classList.add('on'); $('dim').classList.add('on');
   setTimeout(function(){ $('sheet-close').focus({preventScroll:true}); },60);
 }
 function closeSheet(){
   if(!$('sheet').classList.contains('on')) return;
-  $('sheet').classList.remove('on'); $('dim').classList.remove('on');
+  $('sheet').classList.remove('on'); $('dim').classList.remove('on'); behind(false);
   if(onClose) onClose(); onClose=null;
   if(before&&before.focus) before.focus({preventScroll:true});
 }
@@ -89,7 +91,11 @@ var progressEl=screen('progress','Progreso','<h1 class="large-title">Progreso</h
   '<div class="u-sec"><h2>Ajustes</h2></div><div class="u-group" id="progress-settings"></div>'+
   '<div class="u-group" style="margin-top:var(--s3)">'+(standalone()?'':'<button class="u-row" id="go-install"><span class="u-grow">Agregar a la pantalla de inicio</span>'+CHEV+'</button>')+'<button class="u-row" id="go-clear"><span class="u-grow u-danger">Borrar mi historial</span></button></div>'+
   '<p class="footnote" style="margin-top:var(--s3)">Todo vive en este teléfono. Si borras los datos del navegador, se pierde.</p>');
-if(window.FibAudio){ var sonido=document.createElement('div'); sonido.className='s-audio'; $('progress-settings').appendChild(sonido); window.FibAudio.controls(sonido); }
+if(window.FibSound){
+  $('progress-settings').insertAdjacentHTML('beforeend','<button class="u-row" id="go-sound" aria-haspopup="dialog"><span class="u-grow">Sonido y música<small data-sound-summary></small></span>'+CHEV+'</button>');
+  $('go-sound').addEventListener('click',function(){ window.FibSound.open(); });
+  window.FibSound.paint();
+}else if(window.FibAudio){ var sonido=document.createElement('div'); sonido.className='s-audio'; $('progress-settings').appendChild(sonido); window.FibAudio.controls(sonido); }
 if(X) X.block($('progress-settings'));
 
 /* momento: una recomendada y las demás debajo */
@@ -237,7 +243,8 @@ if(isNew()){
     '<h1 class="large-title" id="welcome-title">Respira siguiendo la línea</h1><p>Cuando el punto sube, inhalas. Cuando baja, exhalas. Sentado o acostado.</p>'+
     '<button class="btn btn-primary" id="welcome-go">Probar Fibonacci · 65 s</button><button class="plain" id="welcome-skip">Elegir según cómo estoy</button>'+
     '<p class="footnote">Sin cuenta. Nada sale de tu teléfono.</p></div>');
-  var done=function(){ set('fib.welcomed','1'); $('welcome').hidden=true; };
+  behind(true);
+  var done=function(){ set('fib.welcomed','1'); $('welcome').hidden=true; behind(false); };
   $('welcome-go').addEventListener('click',function(){ done(); startFib(); });
   $('welcome-skip').addEventListener('click',done);
 }

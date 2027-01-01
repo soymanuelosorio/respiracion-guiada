@@ -1,0 +1,53 @@
+/* Controles de sonido y música. Usan las variables del sistema de diseño (DESIGN.md). */
+.snd{display:flex;gap:var(--s2);width:100%;flex:1 0 100%}
+.snd button{appearance:none;font:inherit;cursor:pointer;min-height:3.5rem;border:1px solid var(--separator);background:var(--surface);color:var(--label-2);border-radius:var(--r-m)}
+.snd-t{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:var(--s2);padding:0 var(--s2);text-align:left;touch-action:manipulation}
+.snd-t svg{flex:none}
+.snd-t span{min-width:0}
+.snd .snd-t span,.snd .snd-t b,.snd .snd-t small{color:inherit;font-variant-numeric:normal}
+.snd-t b,.snd-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snd .snd-t b{font-size:15px;line-height:20px;font-weight:600}
+.snd .snd-t small{font-size:12px;line-height:16px}
+.snd .snd-t[aria-pressed="true"]{background:var(--label);border-color:var(--label);color:#000}
+.snd-more{flex:0 0 3.5rem;display:grid;place-items:center;touch-action:manipulation}
+.snd button:active,.snd-grid button:active{transform:scale(.97)}
+.snd button:focus-visible,.snd-row:focus-visible,.snd-grid button:focus-visible,.snd-range input:focus-visible{outline:2px solid var(--inhale);outline-offset:2px}
+
+#sheet .snd-sheet .u-group{background:var(--surface-2)}
+.snd-sheet h3{margin:var(--s5) 0 var(--s3)}
+.snd-gap{margin-top:var(--s3)}
+.snd-gap[hidden]{display:none}
+.snd-row{appearance:none;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%;display:flex;align-items:center;gap:var(--s3);min-height:4rem;padding:var(--s3) var(--s4)}
+.snd-row span{flex:1;min-width:0}
+.snd-row b{display:block;font-weight:600}
+.snd-row small{display:block;font-size:13px;line-height:18px;color:var(--label-2)}
+.snd-sheet .u-group>*+*{border-top:.5px solid var(--separator)}
+.snd-row i{position:relative;flex:none;width:3.25rem;height:2rem;border-radius:var(--r-pill);background:#55555a;transition:background .2s ease}
+.snd-row i::after{content:"";position:absolute;top:2px;left:2px;width:1.75rem;height:1.75rem;border-radius:50%;background:#fff;transition:transform .2s var(--ease),background .2s ease}
+.snd-row[aria-checked="true"] i{background:var(--inhale)}
+.snd-row[aria-checked="true"] i::after{transform:translateX(1.25rem);background:#000}
+.snd-row[aria-disabled="true"]{opacity:.4;cursor:default}
+.snd-range{display:block;padding:var(--s3) var(--s4)}
+.snd-range span{display:block;font-size:15px}
+.snd-range input{appearance:none;-webkit-appearance:none;width:100%;height:var(--hit);background:transparent;margin:0}
+.snd-range input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--inhale) var(--fill,50%),#55555a var(--fill,50%))}
+.snd-range input::-webkit-slider-thumb{-webkit-appearance:none;width:1.75rem;height:1.75rem;margin-top:-11px;border-radius:50%;background:#fff;border:0}
+.snd-range input::-moz-range-track{height:6px;border-radius:3px;background:#55555a}
+.snd-range input::-moz-range-progress{height:6px;border-radius:3px;background:var(--inhale)}
+.snd-range input::-moz-range-thumb{width:1.75rem;height:1.75rem;border-radius:50%;background:#fff;border:0}
+.snd-range input:disabled{opacity:.4}
+.snd-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.snd-grid button{appearance:none;font:inherit;font-weight:600;cursor:pointer;min-height:3.5rem;border-radius:var(--r-m);border:1px solid var(--separator);background:var(--surface-2);color:var(--label-2)}
+.snd-grid button[aria-checked="true"]{background:var(--label);border-color:var(--label);color:#000}
+#sheet-body .snd-sheet .btn{margin-top:var(--s5)}
+
+#tech-sound{display:block}
+#tech-sound .footnote{margin-bottom:var(--s3);text-align:left}
+#tech-sound #tech-demo{width:100%;min-height:var(--hit)}
+.t-dock .snd{margin-bottom:var(--s3)}
+.t-dock .snd button{min-height:3rem}
+@media (max-height:620px){ .run-foot .snd button{min-height:3rem} .t-dock .seg{margin-bottom:0} }
+#screen-run .safety{bottom:calc(150px + var(--safe-b))}
+@media (prefers-reduced-motion:reduce){ .snd-row i,.snd-row i::after{transition:none} }
+/* aviso de audio.js cuando el teléfono corta el sonido: por encima de la barra */
+#sound-rescue{bottom:calc(9rem + var(--safe-b))!important;max-width:528px;margin:0 auto}

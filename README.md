@@ -36,6 +36,7 @@ docs/                       El sitio que se publica (no necesita compilar)
   home.js, home.css         Pantalla de inicio
   app.js, app.css           Pestañas, bienvenida, momento, lista y progreso
   audio.js, extras.js       Guía sonora y música; racha y recordatorio
+  sonido.js, sonido.css     Controles de sonido y música
   tecnicas.js               Biblioteca: textos, ritmos y momentos
   biblioteca.js             Biblioteca: pantallas, animaciones y sesiones
   biblioteca.css
