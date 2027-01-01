@@ -165,13 +165,15 @@ function play(s){
 
 /* ---------- música de fondo, sintetizada aquí (sin grabaciones) ---------- */
 /* una nota: varios armónicos que se apagan solos */
-function note(f,parts,decay,peak){
+function note(f,parts,decay,peak,hold){
   var t=ctx.currentTime+.05;
   parts.forEach(function(p){
     var osc=ctx.createOscillator(), g=ctx.createGain(), end=t+decay*p[2];
     osc.type='sine'; osc.frequency.setValueAtTime(f*p[0]+(p[3]||0),t);
     g.gain.setValueAtTime(.0001,t);
     g.gain.linearRampToValueAtTime(peak*p[1],t+.012);
+    /* hold: la cola se queda audible hasta el golpe siguiente, sin huecos de silencio */
+    if(hold) g.gain.exponentialRampToValueAtTime(peak*p[1]*hold,t+decay*p[2]*.55);
     g.gain.exponentialRampToValueAtTime(.0001,end);
     osc.connect(g); g.connect(bus); osc.start(t); osc.stop(end+.05);
     var item={s:osc,g:g}; notes.push(item);
@@ -205,7 +207,7 @@ function playMusic(){
     note(1500+Math.random()*2200,[[1,1,1]],.07,.04+Math.random()*.05);
     wait=.12+Math.random()*.4;
   }else if(music==='cuencos'){
-    note(BOWLS[step%BOWLS.length],BOWL,11,.2);
+    note(BOWLS[step%BOWLS.length],BOWL,13,.18,.3);
     wait=5+(step%3)*.8;
   }else{
     var i=step%WALK.length;
