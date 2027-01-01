@@ -1,11 +1,11 @@
 # PRD — Respiración Fibonacci
 
-**Producto:** micro-app web de respiración guiada (`respiracion-guiada`)
-**Versión del documento:** 1.0
-**Fecha:** 1 de enero de 2027
-**Para:** Manuel Alejandro Osorio
-**Estado:** prototipo funcional construido y probado; listo para publicar
-**Quien tome la asignación:** leer primero la sección 0 y la 10.
+- **Producto:** micro-app web de respiración guiada (`respiracion-guiada`)
+- **Versión del documento:** 1.0
+- **Fecha:** 1 de enero de 2027
+- **Para:** Manuel Alejandro Osorio
+- **Estado:** prototipo funcional construido y probado; listo para publicar
+- **Quien tome la asignación:** leer primero la sección 0 y la 10.
 
 ---
 
