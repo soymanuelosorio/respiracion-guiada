@@ -69,6 +69,7 @@ La escalera suma **64 segundos**. Para llegar a 65 hay **1 segundo de «Prepára
 
 - **Nivel alcanzado = el último nivel que se completó.** No el nivel que corría cuando la persona salió. Así el resultado siempre tiene algo que contar, incluso si abandona en el nivel 5: llegó al 4.
 - **El nivel se gana completo**: inhalar y exhalar la fase entera. Salir a mitad del nivel 6 deja el nivel 5.
+- **Nivel cómodo** (agregado el 1 de enero de 2027): al terminar se pregunta «¿Hasta qué nivel respiraste cómodo?». Si la persona responde, ese es el nivel que se muestra, se guarda y se comparte; si no responde, queda el último completado.
 - **El récord es el nivel más alto de la historia en ese navegador**, guardado en `localStorage`. No hay cuenta, así que el récord vive en el teléfono y se pierde si se borran los datos del navegador. Eso es aceptable y hay que decirlo en voz alta cuando se hable de «tu récord».
 - **El aviso de mareo aparece en el nivel de 13**, no antes. Ahí es donde la fase se hace larga y donde la gente se marea. Va con un botón de salida propio.
 

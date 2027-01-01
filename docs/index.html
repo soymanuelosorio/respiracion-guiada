@@ -228,6 +228,10 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
 }
 #res-title{margin-top:var(--s3)}
 #res-sub{margin-top:var(--s1)}
+.comfy{margin-top:var(--s4);text-align:center}
+.comfy-opts{display:flex;justify-content:center;gap:var(--s2);margin-top:var(--s2)}
+.comfy-opts button{appearance:none;border:0;font:inherit;font-size:17px;font-weight:600;cursor:pointer;min-width:var(--hit);min-height:var(--hit);border-radius:var(--r-pill);background:var(--surface-2);color:var(--label)}
+.comfy-opts button[aria-pressed="true"]{background:rgba(126,200,255,.17);color:#c9ecff;box-shadow:inset 0 0 0 1px rgba(150,205,255,.42)}
 #waveResult{display:block;width:100%;height:104px;margin:var(--s2) 0}
 .result-wrap .row{margin-top:var(--s5)}
 .result-wrap .caption{margin-top:var(--s3)}
@@ -319,6 +323,10 @@ canvas#wave{display:block;width:100%;height:34vh;max-height:292px;touch-action:n
         <div class="big-level" id="res-level">6</div>
         <h2 class="title2" id="res-title">Nivel 6 · 13 segundos</h2>
         <p class="subhead" id="res-sub">Completaste la escalera entera.</p>
+      </div>
+      <div class="comfy">
+        <p class="subhead" id="comfy-q">¿Hasta qué nivel respiraste cómodo?</p>
+        <div class="comfy-opts" id="comfy-opts" role="group" aria-labelledby="comfy-q"></div>
       </div>
       <canvas id="waveResult" aria-hidden="true"></canvas>
       <div class="group list">
@@ -679,11 +687,12 @@ function endSession(){
   if(level===0){ goHome(); return; }
 
   var top=LEVELS[level-1];
-  var rec=loadRecord();
+  var rec=loadRecord(), prev=rec;
   if(top>rec){ saveRecord(top); rec=top; }
-  addSession(level,full);
+  var fecha=addSession(level,full);
 
-  R={level:level,t:full?TOTAL:t,shared:false};
+  R={level:level,t:full?TOTAL:t,shared:false,reached:level,prev:prev,fecha:fecha};
+  paintComfy();
   cardData=null;
   el.resLevel.textContent=String(level);
   el.resTitle.textContent='Nivel '+level+' · '+secs(top);
@@ -693,6 +702,32 @@ function endSession(){
   el.resRecord.textContent=rec+' s';
   show('result');
   requestAnimationFrame(drawResult);
+}
+
+/* nivel honesto: la persona dice hasta dónde respiró cómodo y eso es lo que se guarda y se comparte */
+function paintComfy(){
+  var box=$('comfy-opts'); box.textContent='';
+  for(var n=1;n<=R.reached;n++){
+    var b=document.createElement('button');
+    b.type='button'; b.textContent=String(n); b.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-label','Nivel '+n+', '+secs(LEVELS[n-1]));
+    b.addEventListener('click',setComfy.bind(null,n));
+    box.appendChild(b);
+  }
+}
+function setComfy(n){
+  var first=!R.answered; R.answered=true; R.level=n; cardData=null;
+  var a=loadSessions();
+  if(a[0] && a[0].fecha===R.fecha){ a[0].guiado=R.reached; a[0].nivel=n; saveSessions(a); }
+  var top=LEVELS[n-1], rec=Math.max(R.prev,top);
+  saveRecord(rec);
+  el.resLevel.textContent=String(n);
+  el.resTitle.textContent='Nivel '+n+' · '+secs(top);
+  el.resSub.textContent=n<R.reached?'Cómodo hasta el nivel '+n+'. La guía llegó al '+R.reached+'.':'Cómodo hasta el nivel '+n+'.';
+  el.resTop.textContent=top+' s';
+  el.resRecord.textContent=rec+' s';
+  Array.prototype.forEach.call($('comfy-opts').children,function(b,i){ b.setAttribute('aria-pressed',String(i+1===n)); });
+  if(first) track('fib_comodo',{nivel:n,guiado:R.reached});
 }
 
 function drawResult(){ drawWave(el.waveResult,R.t,{compact:true,padX:20,top:8,bot:6}); }
@@ -709,7 +744,12 @@ function loadSessions(){
 }
 function addSession(level,full){
   var a=loadSessions();
-  a.unshift({fecha:new Date().toISOString(),nivel:level,completa:!!full});
+  var fecha=new Date().toISOString();
+  a.unshift({fecha:fecha,nivel:level,completa:!!full});
+  saveSessions(a);
+  return fecha;
+}
+function saveSessions(a){
   try{ localStorage.setItem('fib.sessions',JSON.stringify(a.slice(0,MAX_SESSIONS))); }catch(e){}
 }
 
@@ -737,7 +777,7 @@ function openHistory(){
     left.textContent=when.toLocaleDateString('es-CO',{day:'numeric',month:'short'})+' · '+when.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
     var right=document.createElement('div');
     var lvl=document.createElement('b'); lvl.textContent='Nivel '+x.nivel;
-    var how=document.createElement('small'); how.textContent=x.completa?'Escalera completa':'Incompleta';
+    var how=document.createElement('small'); how.textContent=x.guiado>x.nivel?'Cómodo · guiado hasta '+x.guiado:(x.completa?'Escalera completa':'Incompleta');
     right.appendChild(lvl); right.appendChild(how);
     li.appendChild(left); li.appendChild(right);
     el.histList.appendChild(li);
