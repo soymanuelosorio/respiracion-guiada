@@ -70,3 +70,14 @@ window.FibExtras={
   reminder:reminder
 };
 })();
+
+/* El sonido vive en audio.js; estos nombres se mantienen para las pantallas que todavía los usan. */
+(function(){
+'use strict';
+if(!window.FibExtras) return;
+var X=window.FibExtras, A=function(){ return window.FibAudio; };
+X.arm=function(){ if(A()) A().arm(); };
+X.phase=function(kind){ if(A()) A().phase(kind); };
+X.end=function(){ if(A()) A().end(); };
+X.toneButton=function(c){ if(A()) A().controls(typeof c==='string'?document.querySelector(c):c,true); };
+})();

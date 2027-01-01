@@ -15,6 +15,7 @@ function active(){ return on||forced; }
 var music=get('fib.musica')||'', mvol=parseFloat(get('fib.musica.vol'));
 if(music!=='cuencos'&&music!=='handpan') music='';
 if(!(mvol>=.1&&mvol<=1)) mvol=.25;
+var direct=0, last='', turn=0;
 var bus=null, notes=[], next=null, preview=null, running=false, step=0;
 
 /* En iPhone, «playback» hace que suene aunque el teléfono esté en silencio. Otros navegadores lo ignoran. */
@@ -236,7 +237,8 @@ function hush(){ try{ if(window.speechSynthesis) window.speechSynthesis.cancel()
 
 /* ---------- lo que usan las sesiones ---------- */
 /* suena solo cuando cambia la clave; dur = segundos que le quedan a la fase */
-function cue(key,spec){
+function cue(key,spec,bridged){
+  if(!bridged) direct=Date.now();
   if(key===lastKey) return; lastKey=key;
   if(!active()) return;
   silence(); play(spec); say(spec.say);
@@ -339,5 +341,12 @@ function controls(container,compact){
   paintButtons();
 }
 
-window.FibAudio={cue:cue,arm:arm,stop:stop,end:end,demo:demo,controls:controls,isOn:function(){ return on; }};
+/* puente para pantallas que aún avisan solo el cambio de fase; si ya usan cue(), no hace nada */
+function phase(kind){
+  if(Date.now()-direct<1500) return;
+  if(kind!==last){ last=kind; turn++; }
+  cue('p'+turn,{kind:kind==='hold'?'full':kind,dur:4,say:kind==='in'?'Inhala':(kind==='out'?'Exhala':'Sostén')},true);
+}
+
+window.FibAudio={phase:phase,cue:cue,arm:arm,stop:stop,end:end,demo:demo,controls:controls,isOn:function(){ return on; }};
 })();
