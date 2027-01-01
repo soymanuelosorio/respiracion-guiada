@@ -19,7 +19,7 @@ La meta es que se sienta como una app de primera en un iPhone. Me guié por las 
 | `--label`, `--label-2`, `--label-3` | blanco a 100, 66 y 50 % | Texto | Tres niveles de importancia. El tercero es más claro que el de iOS para que el texto pequeño se lea. |
 | `--inhale` | `#7ee0ff` | Inhalar | El color de la animación que ya te gustó. |
 | `--exhale` | `#b79bff` | Exhalar | Igual. |
-| `--tint` | degradado entre los dos | Botón principal y niveles logrados | Une inhalar y exhalar. Solo se usa en lo que importa. |
+| `--tint` | degradado entre los dos | Solo el botón principal | Une inhalar y exhalar. Un solo elemento lo usa, para que se sepa qué tocar. |
 | `--danger` | `#ff6165` | Borrar | Rojo de sistema. |
 
 ## Tipografía
