@@ -92,8 +92,8 @@ La escalera suma **64 segundos**. Para llegar a 65 hay **1 segundo de «Prepára
 1. **Cuentas, login o correo.** Ni opcional.
 2. **Backend, base de datos o API.** Todo en el navegador.
 3. ~~**Catálogo de métodos**: Wim Hof, pranayama, coherencia cardiaca, Buteyko, 4-7-8. Nada. Solo si la v1 demuestra retención.~~ **Cambiado el 1 de enero de 2027** por decisión de Manuel: la biblioteca entra (sección 12).
-4. **Voz o audio guiado.** La guía es visual, como el video.
-5. **Notificaciones o recordatorios.** Sin permiso de notificaciones en la v1.
+4. **Voz o audio guiado.** La guía es visual, como el video. **Agregado el 1 de enero de 2027:** un tono suave opcional por fase para usarla con los ojos cerrados, apagado hasta que la persona lo encienda. Sin voz.
+5. **Notificaciones o recordatorios.** Sin permiso de notificaciones en la v1. **Agregado el 1 de enero de 2027:** un recordatorio semanal que la persona añade a su propio calendario (archivo .ics) y una racha de semanas guardada en el teléfono.
 6. **Pagos, anuncios o suscripción.** El producto es gratis y sin interrupciones.
 7. **App de tienda (Play Store / App Store).** Web primero.
 8. **Traducciones.** Español de Colombia.

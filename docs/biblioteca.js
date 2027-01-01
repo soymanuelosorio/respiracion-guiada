@@ -39,6 +39,8 @@ screen('play','Sesión guiada',
   '<div class="pause" id="play-pause"><h2 class="title2">En pausa</h2><p>La sesión se detuvo porque saliste de la pantalla.</p><button class="btn btn-primary" id="play-resume">Continuar</button><button class="exit" id="play-exit-2">Salir</button></div>'+
   '<div class="pause" id="play-done"><h2 class="title2">Sesión terminada</h2><p id="play-done-text"></p><button class="btn btn-primary" id="play-again">Repetir</button><button class="exit" id="play-close">Volver</button></div>');
 libEl.classList.add('lib');
+var X=window.FibExtras;
+if(X){ X.toneButton(document.querySelector('#screen-play .run-foot')); X.block($('play-done')); }
 
 /* ---------- dibujo ---------- */
 function canvas(cv,h){
@@ -358,7 +360,7 @@ function startPlay(){
   $('play-name').textContent=t.n;
   $('play-pause').classList.remove('show'); $('play-done').classList.remove('show');
   $('play-art').classList.toggle('off',!(t.arte.rostro||t.arte.cuerpo));
-  app.show('play'); wakeOn();
+  app.show('play'); if(X) X.arm(); wakeOn();
   app.track('lib_empezo',{tecnica:current});
   cancelAnimationFrame(P.raf);
   P.last=performance.now(); paint(); P.raf=requestAnimationFrame(tick);
@@ -366,6 +368,7 @@ function startPlay(){
 function stopPlay(){ P.on=false; cancelAnimationFrame(P.raf); wakeOff(); }
 function finish(){
   stopPlay();
+  if(X) X.done();
   $('play-done-text').textContent=T[current].n+' · '+mmss(P.elapsed)+' min. Respira normal un momento antes de levantarte.';
   $('play-done').classList.add('show');
   app.track('lib_termino',{tecnica:current});
@@ -409,6 +412,7 @@ function paint(){
     var a=at(t.ritmo,P.t); st=a; st.time=P.elapsed;
     var word=t.ritmo.length===3&&a.type==='rest'?'Pausa':WORD[a.type];
     put(word,a.left+'<small>s</small>',(s.i+1)+' de '+s.n,colorOf(a.type));
+    if(X) X.phase(a.type==='in'?'in':(a.type==='ex'?'out':'hold'),a.type==='top'?.25:.9);
     drawCycle(c,t.ritmo,a);
   }else if(s.k==='libre'){
     put('Observa el aire',mmss(s.d-P.t),'Sin cambiar el ritmo',PREP);
@@ -417,21 +421,25 @@ function paint(){
     var n=Math.min(s.total,Math.floor(P.t/s.periodo)+1);
     st=quick(P.t,s.periodo,s.soloSalida); st.time=P.elapsed;
     var out=st.type==='ex', v=st.v;
+    if(X) X.phase(out?'out':'in',.3);
     put(s.soloSalida?(out?'Saca':'Suelta'):(out?'Exhala':'Inhala'),String(n),ronda+' · '+s.total+' respiraciones',out?EX:IN);
     var r=22+v*Math.min(70,cy-24);
     dot(x,cx,cy,r+14,IN,.1); dot(x,cx,cy,r,out?EX:IN,.38);
     for(var i=0;i<s.total&&i<40;i++) dot(x,cx+(i-(s.total-1)/2)*Math.min(12,(c.w-30)/s.total),c.h-8,3,i<n?INK:'#3a3a3c');
   }else if(s.k==='sin-aire'||s.k==='retener'){
     var up=s.k==='sin-aire';
+    if(X) X.phase('hold');
     put(up?'Quédate sin aire':'Retén',up?Math.floor(P.t)+'<small>s</small>':left+'<small>s</small>',ronda+(up?' · solo mientras estés cómodo':''),EX);
     var R=Math.min(70,cy-10), ang=P.t*.9;
     x.lineWidth=6; x.lineCap='round'; x.beginPath(); x.arc(cx,cy,R,0,Math.PI*2); x.strokeStyle='#2c2c2e'; x.stroke();
     x.beginPath(); x.arc(cx,cy,R,ang,ang+1.4); x.strokeStyle=EX; x.stroke();
   }else if(s.k==='sostener'){
     put('Inhala hondo y sostén',left+'<small>s</small>',ronda,IN);
+    if(X) X.phase('in');
     dot(x,cx,cy,30+Math.min(60,cy-30)*ease(P.t/2),IN,.35);
   }else if(s.k==='descanso'){
     put('Respira normal',left+'<small>s</small>',ronda,PREP);
+    if(X) X.phase('out');
     dot(x,cx,cy,34+10*Math.sin(P.t*1.6),PREP,.25);
   }
   drawArt($('play-art'),t.arte,st);
