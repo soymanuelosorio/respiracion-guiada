@@ -16,6 +16,7 @@ var music=get('fib.musica')||'', mvol=parseFloat(get('fib.musica.vol'));
 if(music!=='cuencos'&&music!=='handpan'&&music!=='lluvia') music='';
 if(!(mvol>=.1&&mvol<=1)) mvol=.25;
 var direct=0, last='', turn=0;
+var probe=null;
 var pending=null, fading=null;
 var bus=null, notes=[], next=null, preview=null, running=false, step=0;
 
@@ -26,6 +27,7 @@ function audio(){
     var A=window.AudioContext||window.webkitAudioContext; if(!A) return null;
     session('playback'); ctx=new A();
     master=ctx.createGain(); master.gain.value=vol; master.connect(ctx.destination);
+    if(probe) probe('guia',master);
   }
   /* «suspended» o «interrupted» (iPhone tras bloquear la pantalla o una llamada) */
   if(ctx.state!=='running') ctx.resume().catch(nothing);
@@ -223,7 +225,7 @@ function startMusic(){
   stopMusic();
   if(!music) return;
   session('playback'); if(!audio()) return;
-  if(!bus){ bus=ctx.createGain(); bus.connect(ctx.destination); }
+  if(!bus){ bus=ctx.createGain(); bus.connect(ctx.destination); if(probe) probe('musica',bus); }
   if(bus.gain.cancelScheduledValues) bus.gain.cancelScheduledValues(ctx.currentTime);
   bus.gain.value=mvol;
   step=0; playMusic();
@@ -408,6 +410,31 @@ function phase(kind){
   if(kind!==last){ last=kind; turn++; }
   cue('p'+turn,{kind:kind==='hold'?'full':kind,dur:4,say:kind==='in'?'Inhala':(kind==='out'?'Exhala':'Sostén')},true);
 }
+
+/* ---------- medidor, solo con ?medir en la dirección: muestra el volumen que de verdad sale ---------- */
+function meter(){
+  var taps={}, peaks={}, second=0, n=0, box=document.createElement('pre'), errors=[];
+  box.id='medidor'; box.style.cssText='position:fixed;left:0;top:56px;z-index:99;margin:0;padding:4px;font:10px/12px monospace;color:#0f0;background:rgba(0,0,0,.8);pointer-events:none';
+  var lines=[];
+  function add(line){ lines.push(line); if(lines.length>45) lines.shift(); if(!box.isConnected) document.body.appendChild(box); box.textContent=lines.join('\n'); }
+  window.addEventListener('error',function(e){ add('ERROR '+e.message+' '+(e.lineno||'')); });
+  setInterval(function(){
+    Object.keys(taps).forEach(function(k){
+      var a=taps[k], d=new Float32Array(a.fftSize), sum=0; a.getFloatTimeDomainData(d);
+      for(var i=0;i<d.length;i++) sum+=d[i]*d[i];
+      var v=Math.round(Math.sqrt(sum/d.length)*1000), p=peaks[k]||(peaks[k]=[v,v]);
+      p[0]=Math.min(p[0],v); p[1]=Math.max(p[1],v);
+    });
+    if(++n%10) return;
+    second++;
+    var word=(document.querySelector('.screen.is-active .phase, .screen.is-active #play-word')||{}).textContent||'-';
+    var show=function(k){ return peaks[k]?peaks[k][0]+'-'+peaks[k][1]:'x'; };
+    add(second+'s guia '+show('guia')+' musica '+show('musica')+' '+(ctx?ctx.state+' t='+ctx.currentTime.toFixed(0):'sin-ctx')+(window.speechSynthesis&&window.speechSynthesis.speaking?' voz':'')+' '+word);
+    peaks={};
+  },100);
+  return function(name,node){ var a=ctx.createAnalyser(); a.fftSize=2048; node.connect(a); taps[name]=a; };
+}
+if(/[?&]medir/.test(location.search)) probe=meter();
 
 window.FibAudio={phase:phase,cue:cue,arm:arm,stop:stop,end:end,demo:demo,controls:controls,isOn:function(){ return on; }};
 })();
