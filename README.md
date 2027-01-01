@@ -5,6 +5,7 @@ App web de respiración guiada por Fibonacci: **una sola técnica, 65 segundos, 
 La persona abre la página, respira siguiendo una onda con un punto que viaja, termina la escalera de 1, 2, 3, 5, 8 y 13 segundos, y al final recibe su nivel y una tarjeta vertical para compartir. El gancho es el nivel.
 
 - Documento de producto completo: [PRD.md](PRD.md)
+- Sistema de diseño: [DESIGN.md](DESIGN.md)
 - Prototipo funcional, tal como se construyó y se probó: [respiracion-fibonacci.html](respiracion-fibonacci.html)
 
 ## Estado
@@ -15,6 +16,7 @@ El detalle de la semana 1 está marcado en la sección 10 del [PRD.md](PRD.md). 
 
 ## Qué hace la app
 
+- Pantalla de inicio con saludo, la onda en movimiento, tu nivel récord, «Empezar» y acceso al historial.
 - Sesión de 65 segundos (1 de «Prepárate» más 1, 2, 3, 5, 8 y 13 s inhalando y exhalando), con la onda y el punto del prototipo.
 - Si sales a la mitad, cuenta el último nivel completo. Antes del nivel 1 vuelve al inicio sin guardar nada.
 - Historial de 20 sesiones y récord, guardados en el teléfono, con borrado que pide confirmación.
@@ -77,7 +79,7 @@ Lectura de los umbrales de la sección 8: terminan = `fib_termino` / `fib_empezo
 
 Abrir la URL en el celular, hacer la sesión completa, agregarla a la pantalla de inicio y abrirla en modo avión. Lo probado hasta ahora es en un navegador de escritorio.
 
-Detalle conocido: desde la pantalla de resultado no hay botón para volver al inicio (el PRD solo define «Repetir» y «Compartir tarjeta»), así que para ver el historial hay que volver a abrir la app.
+Diferencias con la sección 4 del PRD, pedidas con la pantalla de inicio (1 ene 2027): el inicio es también la pantalla de bienvenida (no hay una sexta pantalla, para que siga a un toque de respirar), y el resultado tiene un botón «Inicio» además de «Repetir» y «Compartir tarjeta».
 
 ## Reglas del proyecto
 
