@@ -1,6 +1,6 @@
 # respiracion-guiada
 
-App web de respiración guiada por Fibonacci: **una sola técnica, 65 segundos, sin cuenta, sin backend y a costo cero**.
+App web de respiración guiada: **Fibonacci en 65 segundos en la portada y una biblioteca de respiraciones por momento. Sin cuenta, sin backend y a costo cero**.
 
 La persona abre la página, respira siguiendo una onda con un punto que viaja, termina la escalera de 1, 2, 3, 5, 8 y 13 segundos, y al final recibe su nivel y una tarjeta vertical para compartir. El gancho es el nivel.
 
@@ -23,6 +23,7 @@ El detalle de la semana 1 está marcado en la sección 10 del [PRD.md](PRD.md). 
 - Tarjeta de 1080 x 1920 con el nivel alcanzado, para descargar o compartir.
 - Pausa al salir de la pantalla, pantalla encendida donde el navegador lo permite y aviso de mareo en el nivel de 13.
 - Un punto por segundo sobre la curva, con el conteo 1 a n del tramo en curso (a la izquierda al inhalar, a la derecha al exhalar).
+- Biblioteca: las 23 técnicas del informe (18 guiadas y 5 explicadas), agrupadas por momento, con ficha, animación y fuentes. Las rápidas y de apnea piden contestar un aviso cada vez. Detalle en la sección 12 del PRD.
 - Instalable (manifest, íconos, service worker). Al publicar un cambio, subir `VERSION` en `docs/sw.js`; con conexión, la copia instalada lo muestra al abrirla.
 
 ## Estructura
@@ -31,6 +32,9 @@ El detalle de la semana 1 está marcado en la sección 10 del [PRD.md](PRD.md). 
 docs/                       El sitio que se publica (no necesita compilar)
   index.html                La app completa
   config.js                 Token de la medición (vacío = no envía nada)
+  tecnicas.js               Biblioteca: textos, ritmos y momentos
+  biblioteca.js             Biblioteca: pantallas, animaciones y sesiones
+  biblioteca.css
   manifest.webmanifest      Instalación en la pantalla de inicio
   sw.js                     Funcionamiento sin conexión
   icons/
@@ -67,6 +71,8 @@ Se envían un identificador aleatorio y estos eventos, sin cookies:
 | `fib_compartio` (`via`) | Comparte o descarga, una vez por resultado |
 | `fib_volvio` (`dias`) | Vuelve otro día dentro de los 7 siguientes, una vez |
 | `fib_instalo` | La agrega a la pantalla de inicio (en iPhone, al abrirla desde el ícono) |
+| `lib_abrio` | Abre la biblioteca |
+| `lib_ficha`, `lib_empezo`, `lib_termino` (`tecnica`) | Abre una ficha, empieza o termina una sesión de la biblioteca |
 
 Lectura de los umbrales de la sección 8: terminan = `fib_termino` / `fib_empezo`; vuelven = `fib_volvio` / `fib_visita` con `nuevo`; comparten = `fib_compartio` / `fib_termino`; instalan = `fib_instalo` / `fib_visita` con `nuevo`.
 
@@ -85,7 +91,7 @@ Diferencias con la sección 4 del PRD, pedidas con la pantalla de inicio (1 ene 
 
 Estas no se negocian sin hablarlo con Manuel:
 
-- **Una sola técnica**: la respiración de Fibonacci. Nada de catálogo de métodos en la v1.
+- **Fibonacci es la técnica de la portada.** La biblioteca (pedida el 1 de enero de 2027) sigue las reglas de la sección 12 del PRD.
 - **Sin promesas de salud**: no se dice «cura la ansiedad», «baja el cortisol» ni nada parecido. Se dice qué es y cómo se hace.
 - **Sin cuenta y sin backend**: todo en el navegador. Nada personal sale del teléfono; si la medición está encendida, solo salen eventos anónimos y la app lo dice en el inicio.
 - **Costo cero**: solo planes gratis. Sin tarjeta, sin dominio comprado, sin suscripciones.

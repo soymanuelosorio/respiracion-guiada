@@ -1,7 +1,7 @@
 # PRD — Respiración Fibonacci
 
 - **Producto:** micro-app web de respiración guiada (`respiracion-guiada`)
-- **Versión del documento:** 1.0
+- **Versión del documento:** 1.1 (1 de enero de 2027: Manuel pidió implementar todas las respiraciones; ver la sección 12)
 - **Fecha:** 1 de enero de 2027
 - **Para:** Manuel Alejandro Osorio
 - **Estado:** prototipo funcional construido y probado; listo para publicar
@@ -90,7 +90,7 @@ La escalera suma **64 segundos**. Para llegar a 65 hay **1 segundo de «Prepára
 
 1. **Cuentas, login o correo.** Ni opcional.
 2. **Backend, base de datos o API.** Todo en el navegador.
-3. **Catálogo de métodos**: Wim Hof, pranayama, coherencia cardiaca, Buteyko, 4-7-8. Nada. Solo si la v1 demuestra retención.
+3. ~~**Catálogo de métodos**: Wim Hof, pranayama, coherencia cardiaca, Buteyko, 4-7-8. Nada. Solo si la v1 demuestra retención.~~ **Cambiado el 1 de enero de 2027** por decisión de Manuel: la biblioteca entra (sección 12).
 4. **Voz o audio guiado.** La guía es visual, como el video.
 5. **Notificaciones o recordatorios.** Sin permiso de notificaciones en la v1.
 6. **Pagos, anuncios o suscripción.** El producto es gratis y sin interrupciones.
@@ -313,7 +313,7 @@ Ventana: **14 días** desde la publicación. Se decide con los datos de esa vent
 
 Estas son las decisiones cerradas con Manuel. Se respetan tal cual:
 
-1. **Una sola técnica**: respiración de Fibonacci, escalera 1, 2, 3, 5, 8 y 13 segundos.
+1. **Fibonacci es la técnica de la portada**: escalera 1, 2, 3, 5, 8 y 13 segundos. Las demás viven en la biblioteca (sección 12). Antes: «Una sola técnica».
 2. **Niveles progresivos**: el gancho es el nivel; al terminar se dice hasta dónde llegó.
 3. **Sesión de 65 segundos**: 64 de escalera más 1 de «Prepárate».
 4. **Web antes que app de tienda.**
@@ -321,9 +321,31 @@ Estas son las decisiones cerradas con Manuel. Se respetan tal cual:
 6. **Sin backend**: todo en el navegador, historial en almacenamiento local.
 7. **Costo cero**: solo planes gratis.
 8. **Sin promesas de salud.** Se dice qué es y cómo se hace.
-9. **Sin catálogo de métodos en la v1.**
+9. **La biblioteca sigue las reglas de la sección 12.** Antes: «Sin catálogo de métodos en la v1».
 10. **La animación es el punto que recorre la onda**, con una fase por lado, estela de color detrás y gris adelante, y un tick por segundo.
 11. **El aviso de mareo del nivel de 13 se queda**, con salida clara.
+
+---
+
+## 12. Biblioteca de respiraciones (incremento del 1 de enero de 2027)
+
+**Pedido de Manuel:** practicar todas las técnicas del [informe de técnicas y evidencia](https://files.instinct.com/wrj7jx5mtmpz-tecnicas-de-respiracion-y-su-evidencia), reconocer en qué momento sirve cada una y usar una animación como apoyo para cada tipo de información.
+
+### Qué entra
+
+- **Las 23 técnicas del informe.** 18 guiadas y 5 solo explicadas (tummo, respiración intensa en grupo, respiración conectada en círculo, la secuencia rítmica de curso y el entrenamiento de músculos inspiratorios). Aparte está «Atención a la respiración», un temporizador sin ritmo, y Fibonacci.
+- **Por momento:** acelerado, dormir, calma diaria, antes de algo exigente, empezar el día, meditar y aprender. Cada técnica lleva cuánto respaldo tiene **para ese uso**: «Con ensayos», «Pocos estudios» o «Costumbre o tradición». Ningún uso tiene evidencia sólida.
+- **Ficha por técnica:** medidor de evidencia, cómo se hace, qué dicen los estudios (con lo que no encontraron), cuidados y fuentes.
+
+### Reglas
+
+- **Rápidas y de apnea** (fuelle, kapalabhati, rondas con retención y tabla de CO2): el aviso de seguridad se contesta antes de **cada** sesión. No se guarda la respuesta.
+- **Sin récords ni metas de retención.** «Respirar ya» siempre visible y tope de 90 segundos.
+- **Nombres descriptivos**, no marcas registradas de otros.
+- **Sin promesas de salud.** Se dice lo que midió cada estudio.
+- La sesión de Fibonacci no cambia.
+
+Código: `docs/tecnicas.js` (textos, ritmos y momentos), `docs/biblioteca.js` y `docs/biblioteca.css`.
 
 ---
 
