@@ -893,9 +893,14 @@ function buildCard(){
   x.fillStyle='rgba(138,153,188,.6)'; x.font='500 26px '+FONT;
   var hoy=new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});
   x.fillText(hoy,540,1720);
+  x.fillStyle='#a9c4ff'; x.font='600 32px '+FONT;
+  x.fillText(appUrl().replace(/^https?:\/\//,'').replace(/\/$/,''),540,1810,960);
 
   return c.toDataURL('image/png');
 }
+
+/* el enlace de la app va en la tarjeta y en el mensaje, para que quien la vea pueda probar */
+function appUrl(){ return location.origin+location.pathname.replace(/index\.html$/,''); }
 
 var cardData=null;
 function openCard(){
@@ -925,7 +930,7 @@ function shareCard(){
   try{
     var file=new File([cardBlob()],'respiracion-fibonacci.png',{type:'image/png'});
     if(navigator.canShare && navigator.canShare({files:[file]})){
-      navigator.share({files:[file],text:'Respiración Fibonacci · llegué al nivel '+R.level})
+      navigator.share({files:[file],text:'Respiración Fibonacci · llegué al nivel '+R.level+'. ¿Hasta qué nivel llegas? '+appUrl()})
         .then(function(){ trackShare('compartir'); }).catch(function(){});
       return;
     }

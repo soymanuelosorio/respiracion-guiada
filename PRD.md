@@ -137,7 +137,7 @@ Cinco pantallas, una sola ruta. No hay menú, no hay navegación lateral, no hay
 
 **Qué se toca:** «Descargar» (PNG) y «Compartir» (Web Share API con el archivo; si el teléfono no lo soporta, cae a descarga).
 
-**Regla:** la tarjeta no lleva el nombre de Manuel, ni marca personal, ni enlace. Es del producto. Si más adelante lleva URL, va como texto pequeño y legible, no como código QR.
+**Regla:** la tarjeta no lleva el nombre de Manuel ni marca personal. Es del producto. **Cambiado el 1 de enero de 2027** por decisión de Manuel: lleva el enlace de la app como texto pequeño y legible (no como código QR), y el mensaje al compartir también lo incluye.
 
 ### 4.5 Historial
 
