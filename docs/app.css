@@ -39,6 +39,8 @@
 #welcome .btn{max-width:360px;flex:none}
 #welcome .plain{min-height:var(--hit)}
 
+@media (max-height:620px){ #welcome{gap:var(--s2);padding-top:var(--s3);padding-bottom:calc(var(--s3) + var(--safe-b))} #welcome>svg{height:3rem;margin-bottom:0} }
+
 /* ---------- momento y biblioteca ---------- */
 #screen-moment>*,#screen-lib>*,#screen-progress>*{flex-shrink:0}
 .m-pick{background:var(--surface);border-radius:24px;padding:var(--s4);margin-top:var(--s4)}

@@ -91,10 +91,11 @@ button:focus-visible{outline:2px solid var(--inhale);outline-offset:3px}
   position:absolute;inset:0;display:flex;flex-direction:column;
   padding:calc(var(--s3) + var(--safe-t)) var(--margin) calc(var(--s4) + var(--safe-b));
   opacity:0;visibility:hidden;transform:translateY(12px) scale(.99);
-  transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease),visibility var(--dur);
+  /* la pantalla que sale se apaga antes de que entre la nueva: así sus textos no se ven montados */
+  transition:opacity .14s ease,transform var(--dur) var(--ease),visibility .14s;
   overflow-y:auto;overscroll-behavior:contain;
 }
-.screen.is-active{opacity:1;visibility:visible;transform:none}
+.screen.is-active{opacity:1;visibility:visible;transform:none;transition:opacity .3s var(--ease) .12s,transform var(--dur) var(--ease),visibility 0s}
 .grow{flex:1 1 auto;min-height:var(--s2)}
 
 /* ---------- tipografía ---------- */
