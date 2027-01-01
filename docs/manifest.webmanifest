@@ -3,7 +3,6 @@
   "short_name": "Fibonacci",
   "description": "Guía visual de respiración de 65 segundos.",
   "lang": "es-CO",
-  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

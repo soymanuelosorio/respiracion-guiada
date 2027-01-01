@@ -13,7 +13,7 @@ La persona abre la página, respira siguiendo una onda con un punto que viaja, t
 
 | Semana 1 del PRD | Estado |
 |---|---|
-| 1. Publicar en una URL y abrirla en un teléfono real | **No hecho.** El PRD decía Cloudflare Pages, pero la asignación pidió no tocar Cloudflare. Falta escoger dónde publicar (ver abajo). |
+| 1. Publicar en una URL y abrirla en un teléfono real | **No hecho.** El PRD decía Cloudflare Pages, pero la asignación pidió no tocar Cloudflare. Va en GitHub Pages (ver abajo). |
 | 2. PWA instalable y sin conexión | Construido. **No verificado** en Android ni iPhone, porque necesita la URL. |
 | 3. Historial de las últimas 20 sesiones | Hecho. |
 | 4. Medición mínima | Código listo y **apagado**: falta el token de PostHog en `docs/config.js`. Cloudflare Web Analytics no se hizo (Cloudflare está fuera). |
@@ -37,7 +37,6 @@ docs/                       El sitio que se publica (no necesita compilar)
   manifest.webmanifest      Instalación en la pantalla de inicio
   sw.js                     Funcionamiento sin conexión
   icons/
-netlify.toml                Le dice a Netlify que publique docs/
 respiracion-fibonacci.html  Prototipo original, referencia visual (sin cambios)
 PRD.md                      Documento de producto
 ```
@@ -46,17 +45,19 @@ Ramas: `main` es producción, `staging` para cambios grandes, `dev` para constru
 
 ## Publicar
 
-Cualquiera de las dos sirve con el repositorio tal como está:
+Se publica con **GitHub Pages**, decidido el 1 de enero de 2027. En el plan gratis el repositorio tiene que ser público.
 
-- **Netlify (recomendada).** El repositorio sigue privado. Se crea la cuenta entrando con GitHub, se importa solo este repositorio, rama `main`. El plan gratis trae 300 créditos al mes (15 por publicación, 20 por GB servido) y, si se acaban, pausa el sitio hasta el mes siguiente sin cobrar.
-- **GitHub Pages.** Sin cuenta nueva, pero en el plan gratis el repositorio tiene que ser **público** (quedan visibles el PRD y el historial). Settings → Pages → Deploy from a branch → `main` y `/docs`.
+1. Settings → General → Danger Zone → *Change repository visibility* → público.
+2. Settings → Pages → *Deploy from a branch* → rama `main`, carpeta `/docs` → Save.
 
 Vercel Hobby no sirve: sus términos son solo para uso no comercial.
+
+**Convivencia con otros sitios de la cuenta.** Todos los sitios de Pages de una cuenta comparten el mismo origen en el navegador. Por eso las claves guardadas empiezan por `fib.`, la caché por `fib-`, el service worker solo cubre la carpeta de esta app y el manifest no fija un `id` en la raíz. No lo cambies al agregar cosas.
 
 ## Medición
 
 1. En PostHog, copiar el *Project token* (empieza por `phc_`) y pegarlo en `docs/config.js`. Si el proyecto está en Europa, cambiar también el host.
-2. En los ajustes del proyecto, activar *Discard client IP data*.
+2. En los ajustes del proyecto, activar *Discard client IP data*. Ojo: ese ajuste aplica a todo el proyecto de PostHog, así que revisa antes que no lo use otro producto.
 
 Se envían un identificador aleatorio y estos eventos, sin cookies:
 
