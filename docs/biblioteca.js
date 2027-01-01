@@ -40,7 +40,9 @@ screen('play','Sesión guiada',
   '<div class="pause" id="play-done"><h2 class="title2">Sesión terminada</h2><p id="play-done-text"></p><button class="btn btn-primary" id="play-again">Repetir</button><button class="exit" id="play-close">Volver</button></div>');
 libEl.classList.add('lib');
 var X=window.FibExtras;
-if(X){ X.toneButton(document.querySelector('#screen-play .run-foot')); X.block($('play-done')); }
+if(X) X.block($('play-done'));
+var A=window.FibAudio;
+if(A) A.controls(document.querySelector('#screen-play .run-foot'),true);
 
 /* ---------- dibujo ---------- */
 function canvas(cv,h){
@@ -69,7 +71,7 @@ function at(r,t){
   var acc=0;
   for(var i=0;i<r.length;i++){
     var s=r[i];
-    if(t<acc+s[1]){ var p=(t-acc)/s[1]; return {type:s[0],v:s[2]+(s[3]-s[2])*ease(p),left:Math.ceil(s[1]-(t-acc)),t:t,side:s[4],time:t}; }
+    if(t<acc+s[1]){ var p=(t-acc)/s[1]; return {type:s[0],v:s[2]+(s[3]-s[2])*ease(p),left:Math.ceil(s[1]-(t-acc)),rem:s[1]-(t-acc),k:i,t:t,side:s[4],time:t}; }
     acc+=s[1];
   }
   return {type:'in',v:0,left:1,t:0,time:0};
@@ -274,6 +276,7 @@ function openTech(id){
     if(t.arte.rostro||t.arte.cuerpo) h+='<canvas class="viz" id="viz-art" style="height:210px" aria-hidden="true"></canvas>';
     h+='<h3>Cómo se hace</h3><ol class="steps">'+t.como.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ol>';
     if(o){ h+='<div class="seg" id="tech-seg">'+o.list.slice().sort(function(a,b){ return a-b; }).map(function(v){ return '<button data-v="'+v+'" aria-pressed="'+(v===choice)+'">'+o.label(v)+'</button>'; }).join('')+'</div>'; }
+    h+='<div class="sound" id="tech-sound"><p class="footnote">Para practicar con los ojos cerrados: activa el sonido. La música es opcional.</p></div>';
     h+='<button class="btn btn-primary" id="tech-start">Empezar</button>';
     h+='<div class="care"><p>'+esc(t.cuidado)+'</p><p style="margin-top:8px">Sentado o acostado. Nunca manejando ni en el agua, tampoco en la ducha.'+(t.cuidado.indexOf('consulta antes')<0?' Con embarazo o problemas de corazón, pulmón o epilepsia, consulta antes.':'')+'</p></div>';
   }
@@ -289,6 +292,14 @@ function openTech(id){
     choice=Number(b.getAttribute('data-v'));
     Array.prototype.forEach.call(seg.children,function(x){ x.setAttribute('aria-pressed',String(x===b)); });
   });
+  var sound=$('tech-sound');
+  if(sound && A){
+    A.controls(sound);
+    var test=document.createElement('button');
+    test.type='button'; test.className='plain tone'; test.id='tech-demo'; test.textContent='Escuchar las señales';
+    test.addEventListener('click',function(){ A.demo(signals(t)); });
+    sound.appendChild(test);
+  }
   var start=$('tech-start');
   if(start) start.addEventListener('click',function(){ if(t.tipo==='puerta') openGate(); else startPlay(); });
   app.show('tech'); $('screen-tech').scrollTop=0;
@@ -360,15 +371,16 @@ function startPlay(){
   $('play-name').textContent=t.n;
   $('play-pause').classList.remove('show'); $('play-done').classList.remove('show');
   $('play-art').classList.toggle('off',!(t.arte.rostro||t.arte.cuerpo));
-  app.show('play'); if(X) X.arm(); wakeOn();
+  app.show('play'); if(A) A.arm(); wakeOn();
   app.track('lib_empezo',{tecnica:current});
   cancelAnimationFrame(P.raf);
   P.last=performance.now(); paint(); P.raf=requestAnimationFrame(tick);
 }
-function stopPlay(){ P.on=false; cancelAnimationFrame(P.raf); wakeOff(); }
+function stopPlay(){ P.on=false; cancelAnimationFrame(P.raf); wakeOff(); if(A) A.stop(); }
 function finish(){
   stopPlay();
-  if(X){ X.done(); X.end(); }
+  if(X) X.done();
+  if(A) A.end();
   $('play-done-text').textContent=T[current].n+' · '+mmss(P.elapsed)+' min. Respira normal un momento antes de levantarte.';
   $('play-done').classList.add('show');
   app.track('lib_termino',{tecnica:current});
@@ -406,47 +418,123 @@ function paint(){
   var x=c.x, cx=c.w/2, cy=c.h/2;
   if(s.k==='prep'){
     put('Prepárate',left+'<small>s</small>',t.n,PREP);
+    if(A) A.cue('prep',{kind:'prep',dur:s.d-P.t,total:s.d,say:'Prepárate',tick:true});
     dot(x,cx,cy,26+8*Math.sin(P.t*2),PREP,.25);
     if(t.ritmo) st={type:'rest',v:0,time:0,side:'izq'};
   }else if(s.k==='ciclo'){
     var a=at(t.ritmo,P.t); st=a; st.time=P.elapsed;
     var word=t.ritmo.length===3&&a.type==='rest'?'Pausa':WORD[a.type];
     put(word,a.left+'<small>s</small>',(s.i+1)+' de '+s.n,colorOf(a.type));
-    if(X) X.phase(a.type==='in'?'in':(a.type==='ex'?'out':'hold'),a.type==='top'?.25:.9);
+    if(A) A.cue(P.i+':'+a.k,cycleCue(t,a.type,a.side,a.rem,t.ritmo[a.k][1],s.i<2));
     drawCycle(c,t.ritmo,a);
   }else if(s.k==='libre'){
     put('Observa el aire',mmss(s.d-P.t),'Sin cambiar el ritmo',PREP);
+    if(A){ var min=Math.floor(P.t/60); A.cue(P.i+':m'+min,{kind:'bell',dur:1.3,say:min?'':'Observa el aire sin cambiarlo'}); }
     dot(x,cx,cy,30,PREP,.18); dot(x,cx,cy,8,PREP,.8);
   }else if(s.k==='rapida'){
     var n=Math.min(s.total,Math.floor(P.t/s.periodo)+1);
     st=quick(P.t,s.periodo,s.soloSalida); st.time=P.elapsed;
     var out=st.type==='ex', v=st.v;
-    if(X) X.phase(out?'out':'in',.3);
+    if(A){
+      var voz='';
+      if(n===1 && !out) voz='Ronda '+(s.r+1)+' de '+s.rondas+'. '+(s.soloSalida?'Saca el aire con cada golpe.':(s.hondo?'Respira hondo con el sonido.':'Respira con el sonido.'));
+      else if(!out) voz=n===s.total?'Última':((s.periodo>=2||n%5===0)?String(n):'');
+      A.cue(P.i+':'+n+(out?'x':'i'),{kind:s.soloSalida?(out?'punch':''):(out?'out':'in'),dur:s.periodo/2,say:voz}); }
     put(s.soloSalida?(out?'Saca':'Suelta'):(out?'Exhala':'Inhala'),String(n),ronda+' · '+s.total+' respiraciones',out?EX:IN);
     var r=22+v*Math.min(70,cy-24);
     dot(x,cx,cy,r+14,IN,.1); dot(x,cx,cy,r,out?EX:IN,.38);
     for(var i=0;i<s.total&&i<40;i++) dot(x,cx+(i-(s.total-1)/2)*Math.min(12,(c.w-30)/s.total),c.h-8,3,i<n?INK:'#3a3a3c');
   }else if(s.k==='sin-aire'||s.k==='retener'){
     var up=s.k==='sin-aire';
-    if(X) X.phase('hold');
+    if(A) A.cue(P.i+':h',up?{kind:'waiting',dur:s.d-P.t,total:s.d,tick:true,soft:true,say:'Suelta el aire y quédate sin él mientras estés cómodo. Toca la pantalla para respirar.'}
+      :{kind:'full',dur:s.d-P.t,total:s.d,tick:true,count:true,say:'Retén, '+s.d+' segundos'});
     put(up?'Quédate sin aire':'Retén',up?Math.floor(P.t)+'<small>s</small>':left+'<small>s</small>',ronda+(up?' · solo mientras estés cómodo':''),EX);
     var R=Math.min(70,cy-10), ang=P.t*.9;
     x.lineWidth=6; x.lineCap='round'; x.beginPath(); x.arc(cx,cy,R,0,Math.PI*2); x.strokeStyle='#2c2c2e'; x.stroke();
     x.beginPath(); x.arc(cx,cy,R,ang,ang+1.4); x.strokeStyle=EX; x.stroke();
   }else if(s.k==='sostener'){
     put('Inhala hondo y sostén',left+'<small>s</small>',ronda,IN);
-    if(X) X.phase('in');
+    if(A) A.cue(P.i+':s',{kind:'full',dur:s.d-P.t,total:s.d,tick:true,count:true,say:'Inhala hondo y sostén'});
     dot(x,cx,cy,30+Math.min(60,cy-30)*ease(P.t/2),IN,.35);
   }else if(s.k==='descanso'){
     put('Respira normal',left+'<small>s</small>',ronda,PREP);
-    if(X) X.phase('out');
+    if(A){
+      var sigue=P.steps[P.i+1];
+      if(sigue && sigue.k!=='descanso' && s.d-P.t<=3) A.cue(P.i+':p',{kind:'prep',dur:s.d-P.t,total:3,say:'Prepárate',tick:true});
+      else A.cue(P.i+':d',{kind:'rest',dur:s.d-P.t-(sigue?3:0),total:s.d-(sigue?3:0),tick:true,soft:true,say:'Respira normal'});
+    }
     dot(x,cx,cy,34+10*Math.sin(P.t*1.6),PREP,.25);
   }
   drawArt($('play-art'),t.arte,st);
 }
-function pausePlay(){ if(P.on&&!P.paused){ P.paused=true; $('play-pause').classList.add('show'); } }
-function resumePlay(){ if(P.on&&P.paused){ P.paused=false; P.last=performance.now(); $('play-pause').classList.remove('show'); wakeOn(); if(X) X.arm(); } }
+function pausePlay(){ if(P.on&&!P.paused){ P.paused=true; $('play-pause').classList.add('show'); if(A) A.stop(); } }
+function resumePlay(){ if(P.on&&P.paused){ P.paused=false; P.last=performance.now(); $('play-pause').classList.remove('show'); wakeOn(); if(A) A.arm(); } }
 function leavePlay(){ stopPlay(); openTech(current); }
+
+/* ---------- qué se oye en cada fase ---------- */
+/* palabras de cada fase según el método; «detalle» = las dos primeras respiraciones dicen además cómo */
+function cycleCue(t,type,side,dur,total,detalle){
+  var face=t.arte.rostro, body=t.arte.cuerpo;
+  var spec={dur:dur,total:total,tick:type!=='top',count:type!=='top'};
+  /* por dónde pasa el aire cambia cómo suena */
+  if(face==='oceano') spec.air='ocean';
+  else if(type==='in' && face==='boca') spec.air='mouth';
+  else if(type==='ex' && face==='labios') spec.air='lips';
+  else if(type==='ex' && (face==='suspiro'||face==='narizboca')) spec.air='mouth';
+  var lado=face==='narinas'?(side==='der'?'derecha':'izquierda'):'';
+  if(lado) spec.pan=side==='der'?.9:-.9;
+  if(type==='in'){
+    spec.kind='in';
+    spec.say='Inhala';
+    if(lado) spec.say+=' por la '+lado;
+    else if(detalle && face==='boca') spec.say+=' por la boca';
+    else if(detalle && (face==='nariz'||face==='abeja'||face==='suspiro'||face==='narizboca'||face==='labios')) spec.say+=' por la nariz';
+    else if(detalle && body) spec.say+=body==='inverso'?', el abdomen entra':', llena el abdomen';
+  }else if(type==='top'){
+    spec.kind='sip'; spec.say='Un poco más';
+  }else if(type==='ex'){
+    spec.kind='out'; spec.say='Exhala';
+    if(face==='abeja'){ spec.hum=true; if(detalle) spec.say+=' zumbando, con la boca cerrada'; }
+    else if(lado) spec.say+=' por la '+lado;
+    else if(face==='labios' && detalle) spec.say+=' como soplando una vela';
+    else if((face==='suspiro'||face==='narizboca') && detalle) spec.say+=' por la boca';
+    else if(face==='boca' && detalle) spec.say+=' por la nariz';
+    else if(body && detalle) spec.say+=body==='inverso'?', el abdomen sale':', el abdomen baja';
+  }else if(type==='hold'){
+    spec.kind='full'; spec.say='Sostén';
+  }else{
+    spec.kind='empty'; spec.say=t.ritmo.length===3?'Pausa':'Sin aire';
+  }
+  return spec;
+}
+/* las señales de esta técnica, una tras otra, para aprenderlas antes de cerrar los ojos */
+function signals(t){
+  var list=[];
+  if(t.ritmo){
+    t.ritmo.forEach(function(seg,i){
+      var corto=Math.min(seg[1],3), spec=cycleCue(t,seg[0],seg[4],corto,corto,i<2);
+      list.push(spec);
+    });
+  }else if(t.rapida){
+    list.push({kind:t.rapida.soloSalida?'punch':'in',dur:1,say:t.rapida.soloSalida?'Cada golpe es una exhalación':'Sube: inhala'});
+    if(!t.rapida.soloSalida) list.push({kind:'out',dur:1,say:'Baja: exhala'});
+    list.push({kind:'rest',dur:1.3,say:'Respira normal'});
+  }else if(t.retencion){
+    list.push({kind:'in',dur:1.5,say:'Sube: inhala'},{kind:'out',dur:1.5,say:'Baja: exhala'},
+      {kind:'waiting',dur:4,total:4,tick:true,soft:true,say:'Sin aire. Toca la pantalla para respirar'},{kind:'full',dur:3,total:3,tick:true,count:true,say:'Inhala hondo y sostén'},{kind:'rest',dur:1.3,say:'Respira normal'});
+  }else if(t.tabla){
+    list.push({kind:'rest',dur:1.3,say:'Respira normal'},{kind:'prep',dur:3,total:3,tick:true,say:'Prepárate'},{kind:'full',dur:3,total:3,tick:true,count:true,say:'Retén'});
+  }else{
+    list.push({kind:'bell',dur:1.3,say:'Una campana cada minuto'});
+  }
+  return list;
+}
+/* con los ojos cerrados: tocar cualquier parte de la sesión corta una retención */
+$('screen-play').addEventListener('click',function(e){
+  if(!P.on||P.paused||e.target.closest('button, input, label, select, details')) return;
+  var s=P.steps[P.i];
+  if(s && s.saltar && next()) paint();
+});
 
 /* ---------- animación de lista y ficha ---------- */
 var t0=performance.now();
@@ -478,6 +566,7 @@ requestAnimationFrame(idle);
    Así sigue sirviendo en visores que no avisan cuando cambia la dirección. */
 function route(h){
   if(P.on) stopPlay();
+  if(A) A.stop();
   if(h==='#respiraciones'){ app.show('lib'); }
   else if(h.indexOf('#r/')===0 && T.hasOwnProperty(h.slice(3))){ openTech(h.slice(3)); }
   else if(libEl.classList.contains('is-active')||techEl.classList.contains('is-active')||gateEl.classList.contains('is-active')||$('screen-play').classList.contains('is-active')){ app.home(); }

@@ -1,0 +1,343 @@
+/* Guía sonora para respirar con los ojos cerrados. Todo se genera en el teléfono (sin archivos ni conexión).
+   Inhalar y exhalar suenan a aire y duran exactamente la fase; retener es un tono suave y quieto.
+   Con voz, además se nombra la fase y se cuenta cada segundo. */
+(function(){
+'use strict';
+function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function nothing(){}
+
+var on=get('fib.tone')==='1', voiceOn=get('fib.voz')!=='0', forced=false;
+var vol=parseFloat(get('fib.vol')); if(!(vol>=.1&&vol<=1)) vol=.7;
+var ctx=null, master=null, air=null, live=[], lastKey=null, buttons=[], timers=[], demos=[];
+function active(){ return on||forced; }
+/* música de fondo: opcional, con su propio volumen, independiente de la guía */
+var music=get('fib.musica')||'', mvol=parseFloat(get('fib.musica.vol'));
+if(music!=='cuencos'&&music!=='handpan') music='';
+if(!(mvol>=.1&&mvol<=1)) mvol=.25;
+var bus=null, notes=[], next=null, preview=null, running=false, step=0;
+
+/* En iPhone, «playback» hace que suene aunque el teléfono esté en silencio. Otros navegadores lo ignoran. */
+function session(kind){ try{ if(navigator.audioSession) navigator.audioSession.type=kind; }catch(e){} }
+function audio(){
+  if(!ctx){
+    var A=window.AudioContext||window.webkitAudioContext; if(!A) return null;
+    session('playback'); ctx=new A();
+    master=ctx.createGain(); master.gain.value=vol; master.connect(ctx.destination);
+  }
+  /* «suspended» o «interrupted» (iPhone tras bloquear la pantalla o una llamada) */
+  if(ctx.state!=='running') ctx.resume().catch(nothing);
+  return ctx;
+}
+
+/* ruido «rosa» (suave, como aire): 4 segundos que se repiten */
+function noise(){
+  if(air) return air;
+  var n=Math.floor(ctx.sampleRate*4), buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0);
+  var b0=0,b1=0,b2=0, seed=7;
+  for(var i=0;i<n;i++){
+    seed=(seed*16807)%2147483647; var w=seed/1073741823.5-1;
+    b0=.99765*b0+w*.0990460; b1=.96300*b1+w*.2965164; b2=.57000*b2+w*1.0526913;
+    d[i]=(b0+b1+b2+w*.1848)*.18;
+  }
+  air=buf; return air;
+}
+
+/* valor de una curva [[fracción,valor],…] */
+function curve(points,f){
+  for(var i=1;i<points.length;i++) if(f<=points[i][0]){ var a=points[i-1], b=points[i]; return a[1]+(b[1]-a[1])*(f-a[0])/(b[0]-a[0]); }
+  return points[points.length-1][1];
+}
+/* volumen a lo largo de la fase; «f» = parte ya transcurrida (al reanudar) */
+function shape(gain,t,d,points,peak,f){
+  var total=d/(1-f);
+  gain.setValueAtTime(.0001,t);
+  if(f>0) gain.linearRampToValueAtTime(Math.max(.0001,curve(points,f)*peak),t+Math.min(.15,d*.3));
+  points.forEach(function(p){ var at=(p[0]-f)*total; if(at>(f>0?Math.min(.15,d*.3):0)) gain.linearRampToValueAtTime(Math.max(.0001,p[1]*peak),t+at); });
+}
+var SWELL=[[0,0],[.12,.4],[.72,1],[.9,.65],[1,0]];   /* inhalar: crece */
+var RELEASE=[[0,0],[.1,1],[.45,.72],[.82,.35],[1,0]]; /* exhalar: se apaga */
+var PUFF=[[0,0],[.18,1],[1,0]];
+
+function connect(source,filter,g,pan){
+  if(filter){ source.connect(filter); filter.connect(g); } else source.connect(g);
+  if(pan && ctx.createStereoPanner){ var p=ctx.createStereoPanner(); p.pan.value=pan; g.connect(p); p.connect(master); }
+  else g.connect(master);
+}
+function keep(source,g){ var item={s:source,g:g}; live.push(item); source.onended=function(){ var i=live.indexOf(item); if(i>=0) live.splice(i,1); }; }
+
+/* soplo de aire: el filtro sube al inhalar y baja al exhalar */
+function breath(o){
+  if(!audio()) return;
+  var t=ctx.currentTime+(o.delay||0), d=Math.max(.15,o.dur), f=o.done||0;
+  var src=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), g=ctx.createGain();
+  src.buffer=noise(); src.loop=true;
+  filter.type='bandpass'; filter.Q.value=o.q;
+  filter.frequency.setValueAtTime(o.f0+(o.f1-o.f0)*f,t);
+  filter.frequency.linearRampToValueAtTime(o.f1,t+d);
+  shape(g.gain,t,d,o.shape,o.peak,f);
+  connect(src,filter,g,o.pan);
+  src.start(t,Math.random()*3); src.stop(t+d+.05); keep(src,g);
+}
+/* nota suave (retención y campanas) */
+function tone(o){
+  if(!audio()) return;
+  var t=ctx.currentTime+(o.delay||0), d=Math.max(.2,o.dur);
+  var osc=ctx.createOscillator(), g=ctx.createGain();
+  osc.type=o.type||'sine'; osc.frequency.setValueAtTime(o.f,t);
+  shape(g.gain,t,d,o.shape,o.peak,0);
+  connect(osc,null,g);
+  osc.start(t); osc.stop(t+d+.05); keep(osc,g);
+}
+var STRIKE=[[0,0],[.02,1],[.25,.4],[1,0]];
+function bell(freq,delay,peak){ tone({f:freq,dur:1.8,delay:delay,peak:peak||.16,shape:STRIKE}); tone({f:freq*2,dur:1,delay:delay,peak:(peak||.16)*.2,shape:STRIKE}); }
+/* retener: dos notas quietas, distintas del sonido del aire */
+function pad(freq,d,peak){
+  var flat=[[0,0],[Math.min(.4,.5/d),1],[1-Math.min(.4,.6/d),.85],[1,0]];
+  tone({f:freq,dur:d,peak:peak,shape:flat}); tone({f:freq*1.5,dur:d,peak:peak*.45,shape:flat});
+}
+/* zumbido de la abeja */
+function hum(d,done){
+  if(!audio()) return;
+  var t=ctx.currentTime;
+  var osc=ctx.createOscillator(), filter=ctx.createBiquadFilter(), g=ctx.createGain(), lfo=ctx.createOscillator(), depth=ctx.createGain();
+  osc.type='sawtooth'; osc.frequency.setValueAtTime(196,t);
+  filter.type='lowpass'; filter.frequency.value=700; filter.Q.value=.7;
+  shape(g.gain,t,d,[[0,0],[.1,1],[.8,.8],[1,0]],.13,done);
+  lfo.frequency.value=26; depth.gain.value=.025; lfo.connect(depth); depth.connect(g.gain);
+  connect(osc,filter,g);
+  osc.start(t); osc.stop(t+d+.05); lfo.start(t); lfo.stop(t+d+.05); keep(osc,g); keep(lfo,depth);
+}
+
+/* calla lo que suene, con un fundido corto para que no haga «clic» */
+function silence(){
+  timers.splice(0).forEach(clearTimeout);
+  if(!ctx) return;
+  var t=ctx.currentTime;
+  live.splice(0).forEach(function(n){
+    try{ n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0,t,.04); n.s.stop(t+.2); }catch(e){}
+  });
+}
+function later(seconds,fn){ timers.push(setTimeout(fn,seconds*1000)); }
+/* la voz cuenta cada segundo de la fase («dos», «tres»…) */
+function counting(s,total,done){
+  for(var k=1;k<total-.4;k++){
+    var delay=k-done; if(delay<.02) continue;
+    var word=s.count==='down'?Math.round(total-k):(s.count?k+1:(s.soft&&Math.round(total-k)===10?'Quedan diez':''));
+    if(word) (function(w){ later(delay,function(){ sayIfFree(String(w)); }); })(word);
+  }
+}
+
+/* cómo suena el aire según por dónde pasa */
+var AIR={
+  nose:{in:[650,1500,.9,1.1],out:[950,420,.8,1]},
+  mouth:{in:[2000,2900,1.1,.7],out:[900,350,.6,1.25]},
+  lips:{in:[650,1500,.9,1.1],out:[1900,1250,2.2,1.15]},
+  ocean:{in:[450,950,2.8,1.9],out:[900,360,2.8,1.9]}
+};
+function play(s){
+  if(!audio()) return;
+  var d=s.dur||1, total=s.total||d, done=Math.max(0,total-d), f=total?done/total:0;
+  var k=AIR[s.air]||AIR.nose, a;
+  if(s.kind==='in'){ a=k.in; breath({dur:d,done:f,f0:a[0],f1:a[1],q:a[2],peak:.8*a[3],shape:SWELL,pan:s.pan}); }
+  else if(s.kind==='out'){
+    if(s.hum) hum(d,f);
+    else{ a=k.out; breath({dur:d,done:f,f0:a[0],f1:a[1],q:a[2],peak:.8*a[3],shape:RELEASE,pan:s.pan}); }
+  }
+  else if(s.kind==='sip') breath({dur:Math.min(.8,d),f0:1200,f1:2000,q:1,peak:.6,shape:PUFF});
+  else if(s.kind==='punch') breath({dur:.25,f0:1500,f1:800,q:.9,peak:.8,shape:PUFF});
+  else if(s.kind==='full') pad(528,d,.11);
+  else if(s.kind==='empty') pad(396,d,.12);
+  else if(s.kind==='waiting') pad(396,d,.055);
+  else if(s.kind==='rest') bell(528);
+  else if(s.kind==='bell') bell(528);
+  else if(s.kind==='prep') for(var i=0;i<d-.25;i++) bell(660,i,.08);
+  if(s.tick){
+    if(s.kind==='prep') for(var n=1;n<total-.4;n++){ (function(w,at){ if(at>0) later(at,function(){ sayIfFree(String(w)); }); })(Math.round(total-n),n-done); }
+    else counting(s,total,done);
+  }
+}
+
+/* ---------- música de fondo, sintetizada aquí (sin grabaciones) ---------- */
+/* una nota: varios armónicos que se apagan solos */
+function note(f,parts,decay,peak){
+  var t=ctx.currentTime+.05;
+  parts.forEach(function(p){
+    var osc=ctx.createOscillator(), g=ctx.createGain(), end=t+decay*p[2];
+    osc.type='sine'; osc.frequency.setValueAtTime(f*p[0]+(p[3]||0),t);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(peak*p[1],t+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,end);
+    osc.connect(g); g.connect(bus); osc.start(t); osc.stop(end+.05);
+    var item={s:osc,g:g}; notes.push(item);
+    osc.onended=function(){ var i=notes.indexOf(item); if(i>=0) notes.splice(i,1); };
+  });
+}
+/* cuencos tibetanos: pocos golpes, muy largos, con el «batido» de dos notas casi iguales */
+var BOWL=[[1,1,1],[1,.8,1,1.3],[2.71,.45,.7],[5.1,.16,.4]];
+var BOWLS=[220,293.7,261.6,329.6,196,246.9];
+/* handpan: notas cortas y redondas de una escala menor, sin compás fijo para no confundir la respiración */
+var PAN=[[1,1,1],[2,.5,.6],[3,.22,.4]];
+var SCALE=[146.8,220,233.1,261.6,293.7,329.6,349.2,392,440];
+var WALK=[0,4,1,5,3,7,2,6,4,8,5,3,1,4,6,2];
+function playMusic(){
+  var wait;
+  if(music==='cuencos'){
+    note(BOWLS[step%BOWLS.length],BOWL,11,.2);
+    wait=7+(step%3)*1.2;
+  }else{
+    var i=step%WALK.length;
+    note(step%8===0?SCALE[0]:SCALE[WALK[i]],PAN,2.6,.24);
+    wait=[1.1,.8,1.7,.9,1.3,2.4,.9,1.5][step%8];
+  }
+  step++;
+  next=setTimeout(playMusic,wait*1000);
+}
+function stopMusic(){
+  clearTimeout(next); next=null; clearTimeout(preview); preview=null;
+  if(!ctx) return;
+  var t=ctx.currentTime;
+  notes.splice(0).forEach(function(n){ try{ n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0,t,.15); n.s.stop(t+.8); }catch(e){} });
+}
+function startMusic(){
+  stopMusic();
+  if(!music) return;
+  session('playback'); if(!audio()) return;
+  if(!bus){ bus=ctx.createGain(); bus.gain.value=mvol; bus.connect(ctx.destination); }
+  playMusic();
+}
+function chooseMusic(kind){
+  music=kind; set('fib.musica',kind); paintButtons();
+  startMusic();
+  /* fuera de una sesión suena unos segundos, para elegir */
+  if(!running&&music) preview=setTimeout(stopMusic,8000);
+}
+
+/* ---------- voz en español (la del propio teléfono) ---------- */
+function canSpeak(){ return active() && voiceOn && window.speechSynthesis && window.SpeechSynthesisUtterance; }
+/* la cuenta no interrumpe una frase: si todavía está hablando, ese segundo lo marca solo el tic */
+function sayIfFree(text){ if(canSpeak() && !window.speechSynthesis.speaking) say(text,true); }
+function say(text,keep){
+  if(!text || !canSpeak()) return;
+  try{
+    var synth=window.speechSynthesis, u=new window.SpeechSynthesisUtterance(text);
+    var voices=synth.getVoices?synth.getVoices():[], pick=null;
+    ['es-CO','es-US','es-MX','es-ES','es'].some(function(code){
+      pick=voices.filter(function(v){ return String(v.lang).replace('_','-').indexOf(code)===0; })[0];
+      return !!pick;
+    });
+    if(pick){ u.voice=pick; u.lang=pick.lang; } else u.lang='es-ES';
+    u.rate=1.05; u.volume=vol;
+    if(!keep) synth.cancel();
+    synth.speak(u);
+  }catch(e){}
+}
+function hush(){ try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){} }
+
+/* ---------- lo que usan las sesiones ---------- */
+/* suena solo cuando cambia la clave; dur = segundos que le quedan a la fase */
+function cue(key,spec){
+  if(key===lastKey) return; lastKey=key;
+  if(!active()) return;
+  silence(); play(spec); say(spec.say);
+  if(navigator.vibrate && (spec.kind==='in'||spec.kind==='out')) navigator.vibrate(spec.kind==='in'?40:[20,60,20]);
+}
+/* dentro del toque en «Empezar»: iPhone solo deja sonar así */
+function arm(){
+  clearDemo(); lastKey=null; running=true;
+  startMusic();
+  if(!on) return;
+  session('playback'); audio();
+  /* iPhone solo deja hablar después si la voz se usó una vez dentro del toque */
+  if(voiceOn && window.speechSynthesis && window.SpeechSynthesisUtterance){
+    try{ var u=new window.SpeechSynthesisUtterance(' '); u.volume=0; window.speechSynthesis.speak(u); }catch(e){}
+  }
+}
+function quiet(){ clearDemo(); lastKey=null; silence(); hush(); }
+function stop(){ running=false; quiet(); stopMusic(); }
+function end(){
+  lastKey=null;
+  if(!active()) return;
+  silence(); bell(528); bell(660,.7);
+  say('Terminamos. Respira normal antes de levantarte.');
+}
+/* si el teléfono suspendió el sonido, cualquier toque lo despierta */
+document.addEventListener('click',function(){ if(active() && ctx && ctx.state!=='running') ctx.resume().catch(nothing); },true);
+
+/* ---------- «Escuchar las señales» ---------- */
+function clearDemo(){ demos.splice(0).forEach(clearTimeout); forced=false; }
+function demo(list){
+  stop(); forced=true; session('playback'); audio();
+  var at=0;
+  list.forEach(function(s,i){
+    var run=function(){ silence(); play(s); say(s.say); };
+    if(!i) run(); else demos.push(setTimeout(run,at*1000));
+    at+=(s.dur||1)+.9;
+  });
+  demos.push(setTimeout(function(){ silence(); forced=false; },at*1000));
+}
+
+/* ---------- botones y volumen ---------- */
+function paintButtons(){
+  buttons=buttons.filter(function(b){ return b.el.isConnected!==false; });
+  buttons.forEach(function(b){
+    if(b.kind==='volume'){ b.input.value=String(vol); b.el.hidden=!on; return; }
+    if(b.kind==='music'){ b.input.value=music; return; }
+    if(b.kind==='mvolume'){ b.input.value=String(mvol); b.el.hidden=!music; return; }
+    var value=b.kind==='sound'?on:voiceOn;
+    b.el.textContent=b.kind==='sound'?(value?'Sonido: activado':'Sonido: desactivado'):(value?'Voz: activada':'Voz: desactivada');
+    b.el.setAttribute('aria-pressed',String(value));
+    if(b.kind==='voice') b.el.hidden=!on;
+  });
+}
+function button(container,kind,onClick){
+  var el=document.createElement('button');
+  el.type='button'; el.className='plain tone tone-'+kind;
+  el.addEventListener('click',onClick);
+  container.appendChild(el); buttons.push({el:el,kind:kind});
+}
+function slider(container,kind,label,value,onInput){
+  var el=document.createElement('label'), text=document.createElement('span'), input=document.createElement('input');
+  el.className='volume volume-'+kind; text.textContent=label;
+  input.type='range'; input.min='0.1'; input.max='1'; input.step='0.05'; input.value=String(value);
+  input.addEventListener('input',function(){ onInput(parseFloat(input.value)); paintButtons(); });
+  el.appendChild(text); el.appendChild(input);
+  container.appendChild(el); buttons.push({el:el,kind:kind,input:input});
+}
+function picker(container){
+  var el=document.createElement('label'), text=document.createElement('span'), input=document.createElement('select');
+  el.className='volume music'; text.textContent='Música';
+  [['','Sin música'],['cuencos','Cuencos tibetanos'],['handpan','Handpan']].forEach(function(o){
+    var opt=document.createElement('option'); opt.value=o[0]; opt.textContent=o[1]; input.appendChild(opt);
+  });
+  input.value=music;
+  input.addEventListener('change',function(){ chooseMusic(input.value); });
+  el.appendChild(text); el.appendChild(input);
+  container.appendChild(el); buttons.push({el:el,kind:'music',input:input});
+}
+/* compact: en la pantalla de la sesión va plegado para no tapar la animación */
+function controls(container,compact){
+  if(!container) return;
+  if(compact){
+    var box=document.createElement('details'), title=document.createElement('summary'), body=document.createElement('div');
+    box.className='audio-panel'; title.textContent='Sonido y música'; body.className='audio-panel-body';
+    box.appendChild(title); box.appendChild(body); container.appendChild(box); container=body;
+  }
+  button(container,'sound',function(){
+    on=!on; set('fib.tone',on?'1':'0'); paintButtons();
+    quiet(); /* al activarlo a mitad de sesión, la fase actual suena en el acto */
+    if(on){ session('playback'); audio(); bell(528); say('Sonido activado'); }
+    else session('auto');
+  });
+  button(container,'voice',function(){
+    voiceOn=!voiceOn; set('fib.voz',voiceOn?'1':'0'); paintButtons();
+    if(voiceOn) say('Voz activada'); else hush();
+  });
+  slider(container,'volume','Volumen guía',vol,function(v){ vol=v||.7; set('fib.vol',String(vol)); if(master) master.gain.value=vol; });
+  picker(container);
+  slider(container,'mvolume','Volumen música',mvol,function(v){ mvol=v||.25; set('fib.musica.vol',String(mvol)); if(bus) bus.gain.value=mvol; });
+  paintButtons();
+}
+
+window.FibAudio={cue:cue,arm:arm,stop:stop,end:end,demo:demo,controls:controls,isOn:function(){ return on; }};
+})();

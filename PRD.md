@@ -92,7 +92,7 @@ La escalera suma **64 segundos**. Para llegar a 65 hay **1 segundo de «Prepára
 1. **Cuentas, login o correo.** Ni opcional.
 2. **Backend, base de datos o API.** Todo en el navegador.
 3. ~~**Catálogo de métodos**: Wim Hof, pranayama, coherencia cardiaca, Buteyko, 4-7-8. Nada. Solo si la v1 demuestra retención.~~ **Cambiado el 1 de enero de 2027** por decisión de Manuel: la biblioteca entra (sección 12).
-4. **Voz o audio guiado.** La guía es visual, como el video. **Agregado el 1 de enero de 2027:** un tono suave opcional por fase para usarla con los ojos cerrados, apagado hasta que la persona lo encienda. Sin voz.
+4. **Voz o audio guiado.** La guía es visual, como el video. **Cambiado el 1 de enero de 2027 a pedido de Manu:** guía sonora opcional para practicar con los ojos cerrados (aire al inhalar y exhalar durante toda la fase, tono quieto al retener, voz que nombra la fase y cuenta los segundos) y música de fondo opcional (cuencos tibetanos o handpan), cada una con su volumen. Todo sintetizado en el teléfono (ver SONIDOS.md) y apagado hasta que la persona lo encienda.
 5. **Notificaciones o recordatorios.** Sin permiso de notificaciones en la v1. **Agregado el 1 de enero de 2027:** un recordatorio semanal que la persona añade a su propio calendario (archivo .ics) y una racha de semanas guardada en el teléfono.
 6. **Pagos, anuncios o suscripción.** El producto es gratis y sin interrupciones.
 7. **App de tienda (Play Store / App Store).** Web primero.
@@ -112,7 +112,7 @@ Cinco pantallas, una sola ruta. No hay menú, no hay navegación lateral, no hay
 
 **Qué se ve:** el nombre del producto, una línea que explica la escalera (1, 2, 3, 5, 8 y 13), una tarjeta con la onda completa dibujada en pequeño y los seis chips de los niveles, el aviso de mareo, y un botón grande de «Empezar». Al pie: «Sin cuenta · Sin anuncios · Nada sale de tu teléfono» y la línea de que es una guía visual, no un tratamiento.
 
-**Qué se toca:** «Empezar». Nada más. No hay ajustes de duración, ni de patrón, ni de sonido, porque no existen.
+**Qué se toca:** «Empezar». Nada más. No hay ajustes de duración ni de patrón, porque no existen. El sonido y la música se ajustan en la sesión, plegados bajo «Sonido y música».
 
 **Detalle:** si ya hay un récord guardado, se puede mostrar en pequeño («tu récord: nivel 6»). No es obligatorio en la v1.
 
