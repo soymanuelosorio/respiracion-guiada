@@ -324,6 +324,7 @@ Estas son las decisiones cerradas con Manuel. Se respetan tal cual:
 9. **La biblioteca sigue las reglas de la sección 12.** Antes: «Sin catálogo de métodos en la v1».
 10. **La animación es el punto que recorre la onda**, con una fase por lado, estela de color detrás y gris adelante, y un tick por segundo.
 11. **El aviso de mareo del nivel de 13 se queda**, con salida clara.
+12. **Avisos antes de empezar** (agregado el 1 de enero de 2027): sentado o acostado; nunca manejando ni en el agua, tampoco en la ducha; consultar si hay embarazo, problemas de corazón o pulmón, o epilepsia. Cualquier rediseño los conserva.
 
 ---
 
