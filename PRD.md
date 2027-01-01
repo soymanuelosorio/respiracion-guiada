@@ -285,10 +285,15 @@ Ventana: **14 días** desde la publicación. Se decide con los datos de esa vent
 ### Semana 1
 
 1. **Publicar el prototipo tal cual** en Cloudflare Pages (proyecto nuevo, `respiracion-guiada`, sin tocar ningún proyecto existente de la cuenta). Debe quedar en una URL `*.pages.dev` y abrir bien en un teléfono real.
+   - **Estado (1 ene 2027): hecho en GitHub Pages**, no en Cloudflare (Manuel pidió no tocarlo): https://soymanuelosorio.github.io/respiracion-guiada/ . Sesión completa probada en un navegador de escritorio. **Falta:** abrirla en un teléfono real.
 2. **Volverlo PWA instalable**: `manifest.webmanifest`, íconos de 192 y 512, service worker que cachee el shell. Verificar que abre sin conexión y que se agrega a la pantalla de inicio en Android y en iPhone.
+   - **Estado: construido, sin verificar.** Manifest, íconos y service worker publicados. **Falta:** instalarla y abrirla sin conexión en Android y en iPhone.
 3. **Historial simple**: guardar las últimas 20 sesiones en `localStorage` (`fib.sessions`), con fecha, nivel y si completó la escalera. Pantalla nueva, estado vacío incluido.
+   - **Estado: hecho.** Verificado en la URL publicada.
 4. **Medición mínima**: Cloudflare Web Analytics activado, y un evento propio para «terminó» y «compartió» (PostHog o el que se elija). Sin esto la sección 8 no se puede aplicar.
+   - **Estado: no hecho.** El código de eventos (PostHog) está listo y apagado: falta pegar el token en `docs/config.js`. Cloudflare Web Analytics queda fuera por la misma razón del punto 1.
 5. **Revisión de textos** contra la regla de no prometer salud, en toda la app y en la tarjeta.
+   - **Estado: hecho.** La app y la tarjeta no prometen efectos de salud.
 
 ### Semana 2
 

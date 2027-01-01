@@ -9,15 +9,9 @@ La persona abre la página, respira siguiendo una onda con un punto que viaja, t
 
 ## Estado
 
-**v1 construida, falta publicarla.** La app está en [`docs/`](docs/) y todavía no tiene URL pública.
+**v1 publicada:** https://soymanuelosorio.github.io/respiracion-guiada/
 
-| Semana 1 del PRD | Estado |
-|---|---|
-| 1. Publicar en una URL y abrirla en un teléfono real | **No hecho.** El PRD decía Cloudflare Pages, pero la asignación pidió no tocar Cloudflare. Va en GitHub Pages (ver abajo). |
-| 2. PWA instalable y sin conexión | Construido. **No verificado** en Android ni iPhone, porque necesita la URL. |
-| 3. Historial de las últimas 20 sesiones | Hecho. |
-| 4. Medición mínima | Código listo y **apagado**: falta el token de PostHog en `docs/config.js`. Cloudflare Web Analytics no se hizo (Cloudflare está fuera). |
-| 5. Revisión de textos sin promesas de salud | Hecho: la app y la tarjeta no prometen efectos. |
+El detalle de la semana 1 está marcado en la sección 10 del [PRD.md](PRD.md). Queda pendiente probarla en un teléfono real (instalación y sin conexión incluidas) y encender la medición.
 
 ## Qué hace la app
 
@@ -80,7 +74,9 @@ Lectura de los umbrales de la sección 8: terminan = `fib_termino` / `fib_empezo
 
 ## Cómo probarlo
 
-Con la URL publicada: abrirla en el celular, hacer la sesión completa, agregarla a la pantalla de inicio y abrirla en modo avión. Las pruebas hechas hasta ahora corren la app en un navegador simulado, no en una pantalla real.
+Abrir la URL en el celular, hacer la sesión completa, agregarla a la pantalla de inicio y abrirla en modo avión. Lo probado hasta ahora es en un navegador de escritorio.
+
+Detalle conocido: desde la pantalla de resultado no hay botón para volver al inicio (el PRD solo define «Repetir» y «Compartir tarjeta»), así que para ver el historial hay que volver a abrir la app.
 
 ## Reglas del proyecto
 
