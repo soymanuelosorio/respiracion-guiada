@@ -59,8 +59,9 @@ function shape(gain,t,d,points,peak,f){
   if(f>0) gain.linearRampToValueAtTime(Math.max(.0001,curve(points,f)*peak),t+Math.min(.15,d*.3));
   points.forEach(function(p){ var at=(p[0]-f)*total; if(at>(f>0?Math.min(.15,d*.3):0)) gain.linearRampToValueAtTime(Math.max(.0001,p[1]*peak),t+at); });
 }
-var SWELL=[[0,0],[.12,.4],[.72,1],[.9,.65],[1,0]];   /* inhalar: crece */
-var RELEASE=[[0,0],[.1,1],[.45,.72],[.82,.35],[1,0]]; /* exhalar: se apaga */
+/* el aire se sostiene toda la fase y solo se apaga al final: así se sabe cuánto falta */
+var SWELL=[[0,0],[.08,.7],[.8,1],[.94,.85],[1,0]];   /* inhalar: crece */
+var RELEASE=[[0,0],[.06,1],[.75,.85],[.94,.6],[1,0]]; /* exhalar: baja apenas */
 var PUFF=[[0,0],[.18,1],[1,0]];
 
 function connect(source,filter,g,pan){
@@ -134,19 +135,19 @@ function counting(s,total,done){
 
 /* cómo suena el aire según por dónde pasa */
 var AIR={
-  nose:{in:[650,1500,.9,1.1],out:[950,420,.8,1]},
-  mouth:{in:[2000,2900,1.1,.7],out:[900,350,.6,1.25]},
-  lips:{in:[650,1500,.9,1.1],out:[1900,1250,2.2,1.15]},
-  ocean:{in:[450,950,2.8,1.9],out:[900,360,2.8,1.9]}
+  nose:{in:[700,1600,.8,1.1],out:[1300,700,.7,1.15]},
+  mouth:{in:[2000,2900,1.1,.7],out:[1200,600,.6,1.25]},
+  lips:{in:[700,1600,.8,1.1],out:[1900,1300,2,1.2]},
+  ocean:{in:[500,1000,2.6,1.9],out:[1000,500,2.6,1.9]}
 };
 function play(s){
   if(!audio()) return;
   var d=s.dur||1, total=s.total||d, done=Math.max(0,total-d), f=total?done/total:0;
   var k=AIR[s.air]||AIR.nose, a;
-  if(s.kind==='in'){ a=k.in; breath({dur:d,done:f,f0:a[0],f1:a[1],q:a[2],peak:.8*a[3],shape:SWELL,pan:s.pan}); }
+  if(s.kind==='in'){ a=k.in; breath({dur:d,done:f,f0:a[0],f1:a[1],q:a[2],peak:1.4*a[3],shape:SWELL,pan:s.pan}); }
   else if(s.kind==='out'){
     if(s.hum) hum(d,f);
-    else{ a=k.out; breath({dur:d,done:f,f0:a[0],f1:a[1],q:a[2],peak:.8*a[3],shape:RELEASE,pan:s.pan}); }
+    else{ a=k.out; breath({dur:d,done:f,f0:a[0],f1:a[1],q:a[2],peak:1.4*a[3],shape:RELEASE,pan:s.pan}); }
   }
   else if(s.kind==='sip') breath({dur:Math.min(.8,d),f0:1200,f1:2000,q:1,peak:.6,shape:PUFF});
   else if(s.kind==='punch') breath({dur:.25,f0:1500,f1:800,q:.9,peak:.8,shape:PUFF});
@@ -205,7 +206,7 @@ function playMusic(){
     wait=.12+Math.random()*.4;
   }else if(music==='cuencos'){
     note(BOWLS[step%BOWLS.length],BOWL,11,.2);
-    wait=7+(step%3)*1.2;
+    wait=5+(step%3)*.8;
   }else{
     var i=step%WALK.length;
     note(step%8===0?SCALE[0]:SCALE[WALK[i]],PAN,2.6,.24);
@@ -290,8 +291,37 @@ function cue(key,spec,bridged){
   if(navigator.vibrate && (spec.kind==='in'||spec.kind==='out')) navigator.vibrate(spec.kind==='in'?40:[20,60,20]);
 }
 /* dentro del toque en «Empezar»: iPhone solo deja sonar así */
+/* iPhone a veces deja mudo o congelado un contexto ya usado: cada sesión estrena uno */
+function fresh(){
+  if(!ctx) return;
+  silence(); stopMusic();
+  var old=ctx; ctx=null; master=null; air=null; bus=null;
+  try{ if(old.close) old.close().catch(nothing); }catch(e){}
+}
+var seen=0, stuck=0, rescue=null;
+function showRescue(show){
+  if(!show){ if(rescue&&rescue.isConnected) rescue.remove(); return; }
+  if(!rescue){
+    rescue=document.createElement('button'); rescue.type='button'; rescue.id='sound-rescue';
+    rescue.textContent='El sonido se cortó. Toca para volver a oírlo';
+    rescue.style.cssText='position:fixed;left:16px;right:16px;bottom:96px;z-index:90;min-height:48px;border:0;border-radius:14px;background:#7ee0ff;color:#04121a;font:600 15px system-ui';
+    rescue.addEventListener('click',function(){ showRescue(false); stuck=0; fresh(); lastKey=null; audio(); startMusic(); });
+  }
+  if(!rescue.isConnected) document.body.appendChild(rescue);
+}
+/* cada segundo: si el reloj del sonido no avanza durante una sesión, se intenta revivir */
+setInterval(function(){
+  if(!running||!ctx||!(on||music)){ stuck=0; showRescue(false); return; }
+  var c=ctx, t=c.currentTime, fine=c.state==='running'&&t>seen; seen=t;
+  if(fine){ stuck=0; showRescue(false); return; }
+  stuck++;
+  if(c.suspend) c.suspend().then(function(){ return c.resume(); }).catch(nothing);
+  if(stuck>=3) showRescue(true);
+},1000);
+
 function arm(){
-  clearDemo(); lastKey=null; running=true;
+  clearDemo(); lastKey=null; running=true; seen=0; stuck=0;
+  fresh();
   paintButtons();
   startMusic();
   if(!on) return;

@@ -76,6 +76,10 @@ window.FibExtras={
 'use strict';
 if(!window.FibExtras) return;
 var X=window.FibExtras, A=function(){ return window.FibAudio; };
+/* una página vieja en caché puede no traer audio.js: se carga aquí para que no quede muda */
+if(!window.FibAudio && !document.querySelector('script[src="audio.js"]')){
+  var tag=document.createElement('script'); tag.src='audio.js'; document.head.appendChild(tag);
+}
 X.arm=function(){ if(A()) A().arm(); };
 X.phase=function(kind){ if(A()) A().phase(kind); };
 X.end=function(){ if(A()) A().end(); };
