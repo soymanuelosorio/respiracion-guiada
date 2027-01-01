@@ -159,7 +159,7 @@ function renderProgress(){
 progressEl.addEventListener('click',function(e){
   var a=e.target.closest('a[href^="#"]'); if(a){ e.preventDefault(); return go(a.getAttribute('href')); }
   if(e.target.closest('[data-fib]')) return startFib();
-  if(e.target.closest('[data-fibcard]')){ go(''); var card=document.querySelector('#screen-intro .practice'); if(card&&card.scrollIntoView) card.scrollIntoView({block:'center'}); return; }
+  if(e.target.closest('[data-fibcard]')){ go(''); var hoy=$('screen-intro'), card=hoy.querySelector('.practice'); if(card) hoy.scrollTop=card.offsetTop-Math.max(0,(hoy.clientHeight-card.offsetHeight)/2); return; } /* sin scrollIntoView: corre toda la app */
   if(e.target.closest('#go-install')) return installSheet();
   if(e.target.closest('#go-clear')){
     openSheet('¿Borrar tu historial?','<p class="subhead">Se borran tus sesiones, tu récord y tu mapa de este teléfono. No se puede deshacer.</p><button class="btn btn-secondary u-danger" id="do-clear">Borrar historial</button><button class="btn btn-primary" id="no-clear">Cancelar</button>');

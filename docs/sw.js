@@ -1,6 +1,6 @@
 /* Guarda la app en el teléfono para que abra sin conexión.
    Pide primero la versión publicada y usa la copia guardada si no hay red. Sube VERSION cada vez que publiques un cambio de la app. */
-var VERSION = 'fib-v26';
+var VERSION = 'fib-v27';
 var SHELL = ['./', 'config.js', 'audio.js', 'extras.js', 'tecnicas.js', 'biblioteca.js', 'biblioteca.css', 'home.css', 'home.js', 'app.css', 'app.js', 'sonido.css', 'sonido.js', 'manifest.webmanifest', 'icons/ondaliento-192.png', 'icons/ondaliento.svg'];
 
 self.addEventListener('install', function (e) {
